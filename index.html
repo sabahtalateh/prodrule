@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Function Graphs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .controls-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 10px;
+            padding-top: 15px;
+            margin-top: 10px;
+            border-top: 1px solid #ccc;
+        }
+        .controls-row {
+            display: flex;
+            gap: 20px;
+        }
+        .control-block {
+            flex: 1;
+        }
+        .control-block h3 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        input[type="text"] {
+            width: 50px;
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            padding: 3px 6px;
+        }
+        button {
+            font-size: 16px;
+            padding: 3px 8px;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+        }
+        .formula {
+            font-size: 16px;
+            margin: 5px 0;
+            font-weight: 600;
+        }
+        .coords-display {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 15px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+            z-index: 10;
+        }
+        label {
+            font-size: 16px;
+            margin-right: 5px;
+        }
+        .derivatives-info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 12px;
+            font-size: 16px;
+            background: rgba(245, 245, 245, 0.95);
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            min-width: 300px;
+            max-width: 400px;
+        }
+        .derivatives-info.hidden {
+            display: none;
+        }
+        .derivatives-content {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .derivative-item {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+        }
+        .derivative-item div {
+            font-family: 'Courier New', monospace;
+            line-height: 1.4;
+        }
+        .legend {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 12px;
+            font-size: 16px;
+            background: rgba(245, 245, 245, 0.95);
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            max-width: 400px;
+        }
+        .legend-main {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .legend label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend span {
+            font-weight: 600;
+        }
+        .controls-container.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="legend">
+        <div class="legend-main">
+            <label>
+                <input type="checkbox" id="showFunc1" checked>
+                <span style="color: #0066cc;">■</span>
+                <span id="legendFormula1" style="color: #0066cc; font-weight: bold;"></span>
+            </label>
+            <label>
+                <input type="checkbox" id="showFunc2" checked>
+                <span style="color: #cc0000;">■</span>
+                <span id="legendFormula2" style="color: #cc0000; font-weight: bold;"></span>
+            </label>
+            <div style="font-size: 12px; color: #666; margin-left: 20px; margin-top: -8px; margin-bottom: 4px;">
+                (y to x and x to y)
+            </div>
+            <label>
+                <input type="checkbox" id="showFunc2Original" checked>
+                <span style="color: #cc0000;">■</span>
+                <span id="legendFormula2Original" style="color: #cc0000; font-weight: bold;"></span>
+            </label>
+            <div style="font-size: 12px; color: #666; margin-left: 20px; margin-top: -8px; margin-bottom: 4px;">
+                (original: y is y, x is x)
+            </div>
+            <div style="border-top: 1px solid #ccc; width: 100%; margin: 8px 0;"></div>
+            <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+                <label style="margin: 0;">x:</label>
+                <button id="btnXMinus">−</button>
+                <input type="text" id="xCoord" value="1" style="width: 60px;">
+                <button id="btnXPlus">+</button>
+            </div>
+            <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+                <label style="margin: 0;">dx:</label>
+                <button id="btnDxMinus">−</button>
+                <input type="text" id="dxCoord" value="0.5" style="width: 60px;">
+                <button id="btnDxPlus">+</button>
+            </div>
+            <label>
+                <input type="checkbox" id="showCoordinates" checked>
+                <span style="font-weight: bold;">Show point coordinates</span>
+            </label>
+            <label>
+                <input type="checkbox" id="showLines" checked>
+                <span style="font-weight: bold;">Show dashed lines</span>
+            </label>
+            <label>
+                <input type="checkbox" id="showDxLines" checked>
+                <span style="font-weight: bold;">Show dx increments</span>
+            </label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <label style="display: flex; align-items: center; gap: 3px;">
+                    <input type="checkbox" id="showRectangle" checked>
+                    <span style="display: inline-block; width: 16px; height: 16px; background-color: rgba(255, 215, 0, 0.3); border: 2px solid #FFD700;"></span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 3px;">
+                    <input type="checkbox" id="showBlueRect" checked>
+                    <span style="display: inline-block; width: 16px; height: 16px; background-color: rgba(0, 102, 204, 0.5); border: 2px solid #0066CC;"></span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 3px;">
+                    <input type="checkbox" id="showRedRect" checked>
+                    <span style="display: inline-block; width: 16px; height: 16px; background-color: rgba(204, 0, 0, 0.5); border: 2px solid #CC0000;"></span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 3px;">
+                    <input type="checkbox" id="showGreenRect" checked>
+                    <span style="display: inline-block; width: 16px; height: 16px; background-color: rgba(0, 153, 0, 0.5); border: 2px solid #009900;"></span>
+                </label>
+            </div>
+            <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+                <button id="zoomOut" title="Zoom out">−</button>
+                <button id="zoomIn" title="Zoom in">+</button>
+                <button id="resetView">Reset view</button>
+            </div>
+            <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+                <button id="moveUp" title="Move up">▲</button>
+                <button id="moveDown" title="Move down">▼</button>
+                <button id="moveLeft" title="Move left">◀</button>
+                <button id="moveRight" title="Move right">▶</button>
+            </div>
+            <div style="border-top: 1px solid #ccc; width: 100%; margin-top: 12px; padding-top: 12px;">
+                <button id="toggleControls" style="width: 100%;">Settings ▼</button>
+            </div>
+        </div>
+
+        <div class="controls-container hidden">
+            <div class="controls-row">
+                <div class="control-block">
+                    <h3 style="color: #0066cc;">f(x)</h3>
+                    <div>
+                        <label><input type="radio" name="funcType1" value="polynomial"> Polynomial</label>
+                        <label><input type="radio" name="funcType1" value="power" checked> Power</label>
+                        <label><input type="radio" name="funcType1" value="sin"> Sine</label>
+                        <label><input type="radio" name="funcType1" value="cos"> Cosine</label>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <div style="margin-bottom: 5px;">
+                            <label style="display: inline-block; width: 20px;">a:</label>
+                            <button id="btnA1Minus">-</button>
+                            <input type="text" id="coeffA1" value="1">
+                            <button id="btnA1Plus">+</button>
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            <label style="display: inline-block; width: 20px;">b:</label>
+                            <button id="btnB1Minus">-</button>
+                            <input type="text" id="coeffB1" value="0">
+                            <button id="btnB1Plus">+</button>
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            <label style="display: inline-block; width: 20px;">c:</label>
+                            <button id="btnC1Minus">-</button>
+                            <input type="text" id="coeffC1" value="0">
+                            <button id="btnC1Plus">+</button>
+                        </div>
+                    </div>
+                    <div class="formula" id="formula1" style="color: #0066cc;"></div>
+                </div>
+                <div class="control-block">
+                    <h3 style="color: #cc0000;">g(x)</h3>
+                    <div>
+                        <label><input type="radio" name="funcType2" value="polynomial"> Polynomial</label>
+                        <label><input type="radio" name="funcType2" value="power" checked> Power</label>
+                        <label><input type="radio" name="funcType2" value="sin"> Sine</label>
+                        <label><input type="radio" name="funcType2" value="cos"> Cosine</label>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <div style="margin-bottom: 5px;">
+                            <label style="display: inline-block; width: 20px;">a:</label>
+                            <button id="btnA2Minus">-</button>
+                            <input type="text" id="coeffA2" value="1">
+                            <button id="btnA2Plus">+</button>
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            <label style="display: inline-block; width: 20px;">b:</label>
+                            <button id="btnB2Minus">-</button>
+                            <input type="text" id="coeffB2" value="0">
+                            <button id="btnB2Plus">+</button>
+                        </div>
+                        <div style="margin-bottom: 5px;">
+                            <label style="display: inline-block; width: 20px;">c:</label>
+                            <button id="btnC2Minus">-</button>
+                            <input type="text" id="coeffC2" value="0">
+                            <button id="btnC2Plus">+</button>
+                        </div>
+                    </div>
+                    <div class="formula" id="formula2" style="color: #cc0000;"></div>
+                </div>
+            </div>
+            <button id="resetToDefaults" style="width: 100%;">Reset to defaults</button>
+        </div>
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="mainCanvas"></canvas>
+        <!-- <div class="coords-display" id="coordsDisplay">Hover over the graph</div> -->
+    </div>
+
+    <script>
+        class FunctionData {
+            constructor(config) {
+                this.coeffAInput = document.getElementById(config.coeffAId);
+                this.coeffBInput = document.getElementById(config.coeffBId);
+                this.coeffCInput = document.getElementById(config.coeffCId);
+                this.formulaDisplay = document.getElementById(config.formulaId);
+                this.legendFormulaDisplay = config.legendFormulaId ? document.getElementById(config.legendFormulaId) : null;
+                this.funcTypeRadios = document.getElementsByName(config.funcTypeName);
+                
+                this.storageKey = config.storageKey;
+                this.label = config.label;
+                this.color = config.color;
+                
+                this.a = 1;
+                this.b = 0;
+                this.c = 0;
+                this.funcType = 'polynomial';
+                
+                this.loadFromStorage();
+                this.setupEventListeners(config);
+                this.updateFormula();
+            }
+            
+            loadFromStorage() {
+                if (!this.storageKey) return;
+                
+                const saved = localStorage.getItem(this.storageKey);
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        this.a = data.a ?? 1;
+                        this.b = data.b ?? 0;
+                        this.c = data.c ?? 0;
+                        this.funcType = data.funcType ?? 'polynomial';
+                        
+                        this.coeffAInput.value = this.a;
+                        this.coeffBInput.value = this.b;
+                        this.coeffCInput.value = this.c;
+                        
+                        this.funcTypeRadios.forEach(radio => {
+                            radio.checked = radio.value === this.funcType;
+                        });
+                    } catch (e) {
+                        console.error('Error loading from localStorage:', e);
+                    }
+                }
+            }
+            
+            saveToStorage() {
+                if (!this.storageKey) return;
+                
+                const data = {
+                    a: this.a,
+                    b: this.b,
+                    c: this.c,
+                    funcType: this.funcType
+                };
+                
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(data));
+                } catch (e) {
+                    console.error('Error saving to localStorage:', e);
+                }
+            }
+            
+            calculateY(x) {
+                if (this.funcType === 'polynomial') {
+                    return this.a * x * x + this.b * x + this.c;
+                } else if (this.funcType === 'power') {
+                    return this.a * Math.pow(x, this.b) + this.c;
+                } else if (this.funcType === 'sin') {
+                    return this.a * Math.sin(this.b * x) + this.c;
+                } else if (this.funcType === 'cos') {
+                    return this.a * Math.cos(this.b * x) + this.c;
+                }
+            }
+            
+            updateFormula() {
+                let formula = this.label + ' = ';
+                
+                if (this.funcType === 'polynomial') {
+                    let terms = [];
+                    
+                    if (this.a !== 0) {
+                        if (this.a === 1) terms.push('x<sup>2</sup>');
+                        else if (this.a === -1) terms.push('-x<sup>2</sup>');
+                        else terms.push(`${this.a}x<sup>2</sup>`);
+                    }
+                    
+                    if (this.b !== 0) {
+                        if (this.b === 1) terms.push(terms.length > 0 ? '+ x' : 'x');
+                        else if (this.b === -1) terms.push('- x');
+                        else if (this.b > 0 && terms.length > 0) terms.push(`+ ${this.b}x`);
+                        else terms.push(`${this.b}x`);
+                    }
+                    
+                    if (this.c !== 0) {
+                        if (this.c > 0 && terms.length > 0) terms.push(`+ ${this.c}`);
+                        else terms.push(`${this.c}`);
+                    }
+                    
+                    if (terms.length === 0) {
+                        formula += '0';
+                    } else {
+                        formula += terms.join(' ');
+                    }
+                } else if (this.funcType === 'power') {
+                    const aStr = this.a === 1 ? '' : this.a === -1 ? '-' : `${this.a}`;
+                    const bStr = this.b === 1 ? '' : `<sup>${this.b}</sup>`;
+                    const cStr = this.c === 0 ? '' : this.c > 0 ? ` + ${this.c}` : ` - ${Math.abs(this.c)}`;
+                    formula += `${aStr}x${bStr}${cStr}`;
+                } else if (this.funcType === 'sin') {
+                    const aStr = this.a === 1 ? '' : this.a === -1 ? '-' : `${this.a}`;
+                    const bStr = this.b === 0 ? '0' : this.b === 1 ? 'x' : this.b === -1 ? '-x' : `${this.b}x`;
+                    const cStr = this.c === 0 ? '' : this.c > 0 ? ` + ${this.c}` : ` - ${Math.abs(this.c)}`;
+                    formula += `${aStr}sin(${bStr})${cStr}`;
+                } else if (this.funcType === 'cos') {
+                    const aStr = this.a === 1 ? '' : this.a === -1 ? '-' : `${this.a}`;
+                    const bStr = this.b === 0 ? '0' : this.b === 1 ? 'x' : this.b === -1 ? '-x' : `${this.b}x`;
+                    const cStr = this.c === 0 ? '' : this.c > 0 ? ` + ${this.c}` : ` - ${Math.abs(this.c)}`;
+                    formula += `${aStr}cos(${bStr})${cStr}`;
+                }
+                
+                this.formulaDisplay.innerHTML = formula;
+                
+                // Обновляем формулу в легенде
+                if (this.legendFormulaDisplay) {
+                    this.legendFormulaDisplay.innerHTML = formula;
+                }
+                
+                // Обновляем формулу в легенде для оригинального g(x) (если это func2)
+                if (this.label === 'g(x)') {
+                    const legendFormula2Original = document.getElementById('legendFormula2Original');
+                    if (legendFormula2Original) {
+                        legendFormula2Original.innerHTML = formula;
+                    }
+                }
+            }
+            
+            updateCoefficients() {
+                const newA = parseFloat(this.coeffAInput.value);
+                const newB = parseFloat(this.coeffBInput.value);
+                const newC = parseFloat(this.coeffCInput.value);
+                
+                if (!isNaN(newA)) this.a = newA;
+                if (!isNaN(newB)) this.b = newB;
+                if (!isNaN(newC)) this.c = newC;
+                
+                this.updateFormula();
+                this.saveToStorage();
+                if (this.onUpdate) this.onUpdate();
+            }
+            
+            updateInputValue(input, coeff, value) {
+                const rounded = Math.round(value * 10) / 10;
+                input.value = rounded;
+                if (coeff === 'a') this.a = rounded;
+                else if (coeff === 'b') this.b = rounded;
+                else if (coeff === 'c') this.c = rounded;
+                this.updateFormula();
+                this.saveToStorage();
+                if (this.onUpdate) this.onUpdate();
+            }
+            
+            setupEventListeners(config) {
+                this.coeffAInput.addEventListener('input', () => this.updateCoefficients());
+                this.coeffBInput.addEventListener('input', () => this.updateCoefficients());
+                this.coeffCInput.addEventListener('input', () => this.updateCoefficients());
+                
+                document.getElementById(config.btnAMinusId).addEventListener('click', () => 
+                    this.updateInputValue(this.coeffAInput, 'a', this.a - 0.1));
+                document.getElementById(config.btnAPlusId).addEventListener('click', () => 
+                    this.updateInputValue(this.coeffAInput, 'a', this.a + 0.1));
+                document.getElementById(config.btnBMinusId).addEventListener('click', () => 
+                    this.updateInputValue(this.coeffBInput, 'b', this.b - 0.1));
+                document.getElementById(config.btnBPlusId).addEventListener('click', () => 
+                    this.updateInputValue(this.coeffBInput, 'b', this.b + 0.1));
+                document.getElementById(config.btnCMinusId).addEventListener('click', () => 
+                    this.updateInputValue(this.coeffCInput, 'c', this.c - 0.1));
+                document.getElementById(config.btnCPlusId).addEventListener('click', () => 
+                    this.updateInputValue(this.coeffCInput, 'c', this.c + 0.1));
+                
+                this.funcTypeRadios.forEach(radio => {
+                    radio.addEventListener('change', (e) => {
+                        this.funcType = e.target.value;
+                        this.updateFormula();
+                        this.saveToStorage();
+                        if (this.onUpdate) this.onUpdate();
+                    });
+                });
+            }
+        }
+        
+        class CombinedGraph {
+            constructor(canvasId, func1, func2) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                
+                this.func1 = func1;
+                this.func2 = func2;
+                
+                this.showFunc1Checkbox = document.getElementById('showFunc1');
+                this.showFunc2Checkbox = document.getElementById('showFunc2');
+                this.showFunc2OriginalCheckbox = document.getElementById('showFunc2Original');
+                this.showCoordinatesCheckbox = document.getElementById('showCoordinates');
+                this.showLinesCheckbox = document.getElementById('showLines');
+                this.showRectangleCheckbox = document.getElementById('showRectangle');
+                this.showDxLinesCheckbox = document.getElementById('showDxLines');
+                this.showBlueRectCheckbox = document.getElementById('showBlueRect');
+                this.showRedRectCheckbox = document.getElementById('showRedRect');
+                this.showGreenRectCheckbox = document.getElementById('showGreenRect');
+                
+                this.xCoordInput = document.getElementById('xCoord');
+                this.xCoord = 1;
+                
+                this.dxCoordInput = document.getElementById('dxCoord');
+                this.dxCoord = 0.5;
+                
+                this.dpr = window.devicePixelRatio || 1;
+                
+                this.scale = 40;
+                this.offsetX = 0;
+                this.offsetY = 0;
+                
+                this.isDragging = false;
+                this.lastMouseX = 0;
+                this.lastMouseY = 0;
+                
+                // Initialize canvas size
+                this.updateCanvasSize();
+                
+                this.loadVisibilityState();
+                this.loadViewState();
+                this.loadXCoord();
+                this.loadDxCoord();
+                this.setupEventListeners();
+                this.draw();
+            }
+            
+            updateCanvasSize() {
+                // Canvas занимает весь экран
+                this.displayWidth = window.innerWidth;
+                this.displayHeight = window.innerHeight;
+                
+                // Account for device pixel ratio
+                this.canvas.width = this.displayWidth * this.dpr;
+                this.canvas.height = this.displayHeight * this.dpr;
+                
+                // Reset the scale for the new size
+                this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+                this.ctx.scale(this.dpr, this.dpr);
+                
+                this.width = this.displayWidth;
+                this.height = this.displayHeight;
+                this.centerX = this.width / 2;
+                this.centerY = this.height / 2;
+            }
+            
+            loadVisibilityState() {
+                try {
+                    const saved = localStorage.getItem('graph-visibility');
+                    if (saved) {
+                        const state = JSON.parse(saved);
+                        this.showFunc1Checkbox.checked = state.showFunc1 !== false;
+                        this.showFunc2Checkbox.checked = state.showFunc2 !== false;
+                        if (state.showFunc2Original !== undefined) {
+                            this.showFunc2OriginalCheckbox.checked = state.showFunc2Original;
+                        }
+                        if (state.showCoordinates !== undefined) {
+                            this.showCoordinatesCheckbox.checked = state.showCoordinates;
+                        }
+                        if (state.showLines !== undefined) {
+                            this.showLinesCheckbox.checked = state.showLines;
+                        }
+                        if (state.showRectangle !== undefined) {
+                            this.showRectangleCheckbox.checked = state.showRectangle;
+                        }
+                        if (state.showDxLines !== undefined) {
+                            this.showDxLinesCheckbox.checked = state.showDxLines;
+                        }
+                        if (state.showBlueRect !== undefined) {
+                            this.showBlueRectCheckbox.checked = state.showBlueRect;
+                        }
+                        if (state.showRedRect !== undefined) {
+                            this.showRedRectCheckbox.checked = state.showRedRect;
+                        }
+                        if (state.showGreenRect !== undefined) {
+                            this.showGreenRectCheckbox.checked = state.showGreenRect;
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error loading visibility state:', e);
+                }
+            }
+            
+            saveVisibilityState() {
+                try {
+                    const state = {
+                        showFunc1: this.showFunc1Checkbox.checked,
+                        showFunc2: this.showFunc2Checkbox.checked,
+                        showFunc2Original: this.showFunc2OriginalCheckbox.checked,
+                        showCoordinates: this.showCoordinatesCheckbox.checked,
+                        showLines: this.showLinesCheckbox.checked,
+                        showRectangle: this.showRectangleCheckbox.checked,
+                        showDxLines: this.showDxLinesCheckbox.checked,
+                        showBlueRect: this.showBlueRectCheckbox.checked,
+                        showRedRect: this.showRedRectCheckbox.checked,
+                        showGreenRect: this.showGreenRectCheckbox.checked
+                    };
+                    localStorage.setItem('graph-visibility', JSON.stringify(state));
+                } catch (e) {
+                    console.error('Error saving visibility state:', e);
+                }
+            }
+            
+            loadViewState() {
+                try {
+                    const saved = localStorage.getItem('graph-view');
+                    if (saved) {
+                        const state = JSON.parse(saved);
+                        this.scale = state.scale || 40;
+                        this.offsetX = state.offsetX || 0;
+                        this.offsetY = state.offsetY || 0;
+                    }
+                } catch (e) {
+                    console.error('Error loading view state:', e);
+                }
+            }
+            
+            saveViewState() {
+                try {
+                    const state = {
+                        scale: this.scale,
+                        offsetX: this.offsetX,
+                        offsetY: this.offsetY
+                    };
+                    localStorage.setItem('graph-view', JSON.stringify(state));
+                } catch (e) {
+                    console.error('Error saving view state:', e);
+                }
+            }
+            
+            loadXCoord() {
+                try {
+                    const saved = localStorage.getItem('x-coord');
+                    if (saved) {
+                        this.xCoord = parseFloat(saved) || 1;
+                        this.xCoordInput.value = this.xCoord.toFixed(1);
+                    }
+                } catch (e) {
+                    console.error('Error loading x coordinate:', e);
+                }
+            }
+            
+            saveXCoord() {
+                try {
+                    this.xCoord = parseFloat(this.xCoordInput.value) || 0;
+                    localStorage.setItem('x-coord', this.xCoord);
+                } catch (e) {
+                    console.error('Error saving x coordinate:', e);
+                }
+            }
+            
+            loadDxCoord() {
+                try {
+                    const saved = localStorage.getItem('dx-coord');
+                    if (saved) {
+                        this.dxCoord = parseFloat(saved) || 0.5;
+                        this.dxCoordInput.value = this.dxCoord.toFixed(1);
+                    }
+                } catch (e) {
+                    console.error('Error loading dx coordinate:', e);
+                }
+            }
+            
+            saveDxCoord() {
+                try {
+                    this.dxCoord = parseFloat(this.dxCoordInput.value) || 0;
+                    localStorage.setItem('dx-coord', this.dxCoord);
+                } catch (e) {
+                    console.error('Error saving dx coordinate:', e);
+                }
+            }
+            
+            toCanvasX(x) {
+                return this.centerX + this.offsetX + x * this.scale;
+            }
+            
+            toCanvasY(y) {
+                return this.centerY + this.offsetY - y * this.scale;
+            }
+            
+            toMathX(canvasX) {
+                return (canvasX - this.centerX - this.offsetX) / this.scale;
+            }
+            
+            toMathY(canvasY) {
+                return (this.centerY + this.offsetY - canvasY) / this.scale;
+            }
+            
+            drawGrid() {
+                this.ctx.strokeStyle = '#e0e0e0';
+                this.ctx.lineWidth = 1;
+                
+                // Вычисляем диапазон видимых координат
+                const minX = Math.floor(this.toMathX(0));
+                const maxX = Math.ceil(this.toMathX(this.width));
+                const minY = Math.floor(this.toMathY(this.height));
+                const maxY = Math.ceil(this.toMathY(0));
+                
+                // Вертикальные линии
+                for (let x = minX; x <= maxX; x++) {
+                    const canvasX = this.toCanvasX(x);
+                    if (canvasX >= 0 && canvasX <= this.width) {
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(canvasX, 0);
+                        this.ctx.lineTo(canvasX, this.height);
+                        this.ctx.stroke();
+                    }
+                }
+                
+                // Горизонтальные линии
+                for (let y = minY; y <= maxY; y++) {
+                    const canvasY = this.toCanvasY(y);
+                    if (canvasY >= 0 && canvasY <= this.height) {
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(0, canvasY);
+                        this.ctx.lineTo(this.width, canvasY);
+                        this.ctx.stroke();
+                    }
+                }
+            }
+            
+            drawAxes() {
+                this.ctx.strokeStyle = '#333';
+                this.ctx.lineWidth = 2;
+                
+                const axisY = this.toCanvasY(0);
+                const axisX = this.toCanvasX(0);
+                
+                // Ось X
+                if (axisY >= 0 && axisY <= this.height) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, axisY);
+                    this.ctx.lineTo(this.width, axisY);
+                    this.ctx.stroke();
+                }
+                
+                // Ось Y
+                if (axisX >= 0 && axisX <= this.width) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(axisX, 0);
+                    this.ctx.lineTo(axisX, this.height);
+                    this.ctx.stroke();
+                }
+                
+                this.ctx.fillStyle = '#333';
+                this.ctx.font = '16px Poppins, sans-serif';
+                
+                // Вычисляем диапазон видимых координат
+                const minX = Math.floor(this.toMathX(0));
+                const maxX = Math.ceil(this.toMathX(this.width));
+                const minY = Math.floor(this.toMathY(this.height));
+                const maxY = Math.ceil(this.toMathY(0));
+                
+                // Подписи на оси X (фиксированный шаг = 1)
+                for (let x = minX; x <= maxX; x++) {
+                    if (x === 0) continue;
+                    const canvasX = this.toCanvasX(x);
+                    if (canvasX >= 0 && canvasX <= this.width && axisY >= 0 && axisY <= this.height) {
+                        this.ctx.fillText(x, canvasX - 5, axisY + 15);
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(canvasX, axisY - 5);
+                        this.ctx.lineTo(canvasX, axisY + 5);
+                        this.ctx.stroke();
+                    }
+                }
+                
+                // Подписи на оси Y (фиксированный шаг = 1)
+                for (let y = minY; y <= maxY; y++) {
+                    if (y === 0) continue;
+                    const canvasY = this.toCanvasY(y);
+                    if (canvasY >= 0 && canvasY <= this.height && axisX >= 0 && axisX <= this.width) {
+                        this.ctx.fillText(y, axisX + 10, canvasY + 5);
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(axisX - 5, canvasY);
+                        this.ctx.lineTo(axisX + 5, canvasY);
+                        this.ctx.stroke();
+                    }
+                }
+                
+                // Подписи осей
+                if (axisY >= 0 && axisY <= this.height) {
+                    this.ctx.fillText('x', this.width - 20, axisY - 10);
+                }
+                if (axisX >= 0 && axisX <= this.width) {
+                    this.ctx.fillText('y', axisX - 20, 20);
+                }
+            }
+            
+            drawFunction(func) {
+                this.ctx.strokeStyle = func.color;
+                this.ctx.lineWidth = 3;
+                this.ctx.beginPath();
+                
+                let firstPoint = true;
+                for (let canvasX = 0; canvasX <= this.width; canvasX++) {
+                    const x = this.toMathX(canvasX);
+                    const y = func.calculateY(x);
+                    const canvasY = this.toCanvasY(y);
+                    
+                    if (!isNaN(y) && isFinite(y) && canvasY >= -this.height && canvasY <= this.height * 2) {
+                        if (firstPoint) {
+                            this.ctx.moveTo(canvasX, canvasY);
+                            firstPoint = false;
+                        } else {
+                            this.ctx.lineTo(canvasX, canvasY);
+                        }
+                    } else {
+                        firstPoint = true;
+                    }
+                }
+                
+                this.ctx.stroke();
+            }
+            
+            drawFunctionRotated(func) {
+                // Рисуем функцию с поменянными осями: для неё y это x, а x это y
+                // Вместо y = g(x) рисуем x = g(y)
+                this.ctx.strokeStyle = func.color;
+                this.ctx.lineWidth = 3;
+                this.ctx.beginPath();
+                
+                let firstPoint = true;
+                for (let canvasY = 0; canvasY <= this.height; canvasY++) {
+                    const y = this.toMathY(canvasY);
+                    const x = func.calculateY(y); // Вычисляем x = g(y)
+                    const canvasX = this.toCanvasX(x);
+                    
+                    if (!isNaN(x) && isFinite(x) && canvasX >= -this.width && canvasX <= this.width * 2) {
+                        if (firstPoint) {
+                            this.ctx.moveTo(canvasX, canvasY);
+                            firstPoint = false;
+                        } else {
+                            this.ctx.lineTo(canvasX, canvasY);
+                        }
+                    } else {
+                        firstPoint = true;
+                    }
+                }
+                
+                this.ctx.stroke();
+            }
+            
+            drawXCoordLine() {
+                const x = this.xCoord;
+                const canvasX = this.toCanvasX(x);
+                
+                if (canvasX < 0 || canvasX > this.width) return;
+                
+                const axisY = this.toCanvasY(0);
+                
+                // Вычисляем значения функций
+                let y1 = null, canvasY1 = null;
+                
+                if (this.showFunc1Checkbox.checked) {
+                    y1 = this.func1.calculateY(x);
+                    if (!isNaN(y1) && isFinite(y1)) {
+                        canvasY1 = this.toCanvasY(y1);
+                    }
+                }
+                
+                // Находим максимальную Y координату (самую высокую точку)
+                let maxY = axisY;
+                if (canvasY1 !== null && canvasY1 >= 0 && canvasY1 <= this.height) {
+                    maxY = Math.min(maxY, canvasY1);
+                }
+                
+                // Рисуем заштрихованный прямоугольник
+                if (this.showRectangleCheckbox.checked && canvasY1 !== null && canvasY1 >= 0 && canvasY1 <= this.height && this.showFunc2Checkbox.checked) {
+                    const axisX = this.toCanvasX(0);
+                    const gValue = this.func2.calculateY(x);
+                    if (!isNaN(gValue) && isFinite(gValue) && axisX >= 0 && axisX <= this.width) {
+                        const gCanvasX = this.toCanvasX(gValue);
+                        if (gCanvasX >= 0 && gCanvasX <= this.width) {
+                            // Рисуем штриховку желтыми косыми линиями
+                            this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
+                            this.ctx.lineWidth = 1.5;
+                            
+                            const spacing = 10; // Расстояние между линиями
+                            const rectLeft = Math.min(axisX, gCanvasX);
+                            const rectRight = Math.max(axisX, gCanvasX);
+                            const rectTop = Math.min(canvasY1, axisY);
+                            const rectBottom = Math.max(canvasY1, axisY);
+                            const rectWidth = rectRight - rectLeft;
+                            const rectHeight = rectBottom - rectTop;
+                            
+                            // Рисуем диагональные линии (от верхнего левого к нижнему правому)
+                    this.ctx.beginPath();
+                            for (let offset = -rectHeight; offset < rectWidth; offset += spacing) {
+                                const startX = rectLeft + offset;
+                                const startY = rectTop;
+                                const endX = rectLeft + offset + rectHeight;
+                                const endY = rectBottom;
+                                
+                                // Обрезаем линии по границам прямоугольника
+                                let x1 = startX, y1 = startY, x2 = endX, y2 = endY;
+                                
+                                if (x1 < rectLeft) {
+                                    y1 = startY + (rectLeft - x1);
+                                    x1 = rectLeft;
+                                }
+                                if (x2 > rectRight) {
+                                    y2 = endY - (x2 - rectRight);
+                                    x2 = rectRight;
+                                }
+                                
+                                if (x1 <= rectRight && x2 >= rectLeft && y1 <= rectBottom && y2 >= rectTop) {
+                                    this.ctx.moveTo(x1, y1);
+                                    this.ctx.lineTo(x2, y2);
+                                }
+                            }
+                        this.ctx.stroke();
+                            
+                            // Рисуем желтый контур прямоугольника
+                            this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
+                            this.ctx.lineWidth = 3;
+                            this.ctx.strokeRect(rectLeft, rectTop, rectWidth, rectHeight);
+                        }
+                    }
+                }
+                
+                // Рисуем заштрихованный прямоугольник для приращения df(x)
+                if (this.showRectangleCheckbox.checked && this.showDxLinesCheckbox.checked && this.showBlueRectCheckbox.checked && this.dxCoord > 0 && this.showFunc2Checkbox.checked && this.showFunc1Checkbox.checked) {
+                    const xValue = x;
+                    const xPlusDx = x + this.dxCoord;
+                    const fValue = this.func1.calculateY(xValue);
+                    const fValueDx = this.func1.calculateY(xPlusDx);
+                    const gValue = this.func2.calculateY(xValue); // g(x) - точка на оси X
+                    
+                    if (!isNaN(fValue) && isFinite(fValue) && !isNaN(fValueDx) && isFinite(fValueDx) && !isNaN(gValue) && isFinite(gValue)) {
+                        const axisX = this.toCanvasX(0); // Ось Y
+                        const gCanvasX = this.toCanvasX(gValue); // Точка g(x) на оси X
+                        const fCanvasY = this.toCanvasY(fValue);
+                        const fCanvasYDx = this.toCanvasY(fValueDx);
+                        
+                        // Рисуем штриховку синими сплошными линиями
+                        this.ctx.strokeStyle = 'rgba(0, 102, 204, 0.5)'; // Синий цвет
+                        this.ctx.lineWidth = 1;
+                        
+                        const spacing = 10; // Расстояние между линиями
+                        const rectLeft = Math.min(axisX, gCanvasX);
+                        const rectRight = Math.max(axisX, gCanvasX);
+                        const rectTop = Math.min(fCanvasY, fCanvasYDx);
+                        const rectBottom = Math.max(fCanvasY, fCanvasYDx);
+                        const rectWidth = rectRight - rectLeft;
+                        const rectHeight = rectBottom - rectTop;
+                        
+                        // Рисуем диагональные линии (от верхнего левого к нижнему правому)
+                    this.ctx.beginPath();
+                        for (let offset = -rectHeight; offset < rectWidth; offset += spacing) {
+                            const startX = rectLeft + offset;
+                            const startY = rectTop;
+                            const endX = rectLeft + offset + rectHeight;
+                            const endY = rectBottom;
+                            
+                            // Обрезаем линии по границам прямоугольника
+                            let x1 = startX, y1 = startY, x2 = endX, y2 = endY;
+                            
+                            if (x1 < rectLeft) {
+                                y1 = startY + (rectLeft - x1);
+                                x1 = rectLeft;
+                            }
+                            if (x2 > rectRight) {
+                                y2 = endY - (x2 - rectRight);
+                                x2 = rectRight;
+                            }
+                            
+                            if (x1 <= rectRight && x2 >= rectLeft && y1 <= rectBottom && y2 >= rectTop) {
+                                this.ctx.moveTo(x1, y1);
+                                this.ctx.lineTo(x2, y2);
+                            }
+                        }
+                    this.ctx.stroke();
+                        
+                        // Рисуем желтый контур прямоугольника
+                        this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
+                        this.ctx.lineWidth = 2;
+                        this.ctx.strokeRect(rectLeft, rectTop, rectWidth, rectHeight);
+                    }
+                }
+                
+                // Рисуем заштрихованный прямоугольник для приращения dg(x)
+                if (this.showRectangleCheckbox.checked && this.showDxLinesCheckbox.checked && this.showRedRectCheckbox.checked && this.dxCoord > 0 && this.showFunc2Checkbox.checked && this.showFunc1Checkbox.checked) {
+                    const xValue = x;
+                    const xPlusDx = x + this.dxCoord;
+                    const fValue = this.func1.calculateY(xValue);
+                    const gValue = this.func2.calculateY(xValue);
+                    const gValueDx = this.func2.calculateY(xPlusDx);
+                    
+                    if (!isNaN(fValue) && isFinite(fValue) && !isNaN(gValue) && isFinite(gValue) && !isNaN(gValueDx) && isFinite(gValueDx)) {
+                        const axisY = this.toCanvasY(0); // Ось X
+                        const fCanvasY = this.toCanvasY(fValue); // f(x) на оси Y
+                        const gCanvasX = this.toCanvasX(gValue); // g(x) на оси X
+                        const gCanvasXDx = this.toCanvasX(gValueDx); // g(x+dx) на оси X
+                        
+                        // Рисуем штриховку красными сплошными линиями
+                        this.ctx.strokeStyle = 'rgba(204, 0, 0, 0.5)'; // Красный цвет
+                        this.ctx.lineWidth = 1;
+                        
+                        const spacing = 10; // Расстояние между линиями
+                        const rectLeft = Math.min(gCanvasX, gCanvasXDx);
+                        const rectRight = Math.max(gCanvasX, gCanvasXDx);
+                        const rectTop = Math.min(fCanvasY, axisY);
+                        const rectBottom = Math.max(fCanvasY, axisY);
+                        const rectWidth = rectRight - rectLeft;
+                        const rectHeight = rectBottom - rectTop;
+                        
+                        // Рисуем диагональные линии (от верхнего левого к нижнему правому)
+                    this.ctx.beginPath();
+                        for (let offset = -rectHeight; offset < rectWidth; offset += spacing) {
+                            const startX = rectLeft + offset;
+                            const startY = rectTop;
+                            const endX = rectLeft + offset + rectHeight;
+                            const endY = rectBottom;
+                            
+                            // Обрезаем линии по границам прямоугольника
+                            let x1 = startX, y1 = startY, x2 = endX, y2 = endY;
+                            
+                            if (x1 < rectLeft) {
+                                y1 = startY + (rectLeft - x1);
+                                x1 = rectLeft;
+                            }
+                            if (x2 > rectRight) {
+                                y2 = endY - (x2 - rectRight);
+                                x2 = rectRight;
+                            }
+                            
+                            if (x1 <= rectRight && x2 >= rectLeft && y1 <= rectBottom && y2 >= rectTop) {
+                                this.ctx.moveTo(x1, y1);
+                                this.ctx.lineTo(x2, y2);
+                            }
+                        }
+                        this.ctx.stroke();
+                        
+                        // Рисуем желтый контур прямоугольника
+                        this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
+                        this.ctx.lineWidth = 2;
+                        this.ctx.strokeRect(rectLeft, rectTop, rectWidth, rectHeight);
+                    }
+                }
+                
+                // Рисуем заштрихованный маленький квадратик (пересечение приращений)
+                if (this.showRectangleCheckbox.checked && this.showDxLinesCheckbox.checked && this.showGreenRectCheckbox.checked && this.dxCoord > 0 && this.showFunc2Checkbox.checked && this.showFunc1Checkbox.checked) {
+                    const xValue = x;
+                    const xPlusDx = x + this.dxCoord;
+                    const fValue = this.func1.calculateY(xValue);
+                    const fValueDx = this.func1.calculateY(xPlusDx);
+                    const gValue = this.func2.calculateY(xValue);
+                    const gValueDx = this.func2.calculateY(xPlusDx);
+                    
+                    if (!isNaN(fValue) && isFinite(fValue) && !isNaN(fValueDx) && isFinite(fValueDx) &&
+                        !isNaN(gValue) && isFinite(gValue) && !isNaN(gValueDx) && isFinite(gValueDx)) {
+                        const fCanvasY = this.toCanvasY(fValue);
+                        const fCanvasYDx = this.toCanvasY(fValueDx);
+                        const gCanvasX = this.toCanvasX(gValue);
+                        const gCanvasXDx = this.toCanvasX(gValueDx);
+                        
+                        // Рисуем штриховку зелеными сплошными линиями
+                        this.ctx.strokeStyle = 'rgba(0, 153, 0, 0.5)'; // Зеленый цвет
+                        this.ctx.lineWidth = 1;
+                        
+                        const spacing = 10; // Расстояние между линиями
+                        const rectLeft = Math.min(gCanvasX, gCanvasXDx);
+                        const rectRight = Math.max(gCanvasX, gCanvasXDx);
+                        const rectTop = Math.min(fCanvasY, fCanvasYDx);
+                        const rectBottom = Math.max(fCanvasY, fCanvasYDx);
+                        const rectWidth = rectRight - rectLeft;
+                        const rectHeight = rectBottom - rectTop;
+                        
+                        // Рисуем диагональные линии (от верхнего левого к нижнему правому)
+                        this.ctx.beginPath();
+                        for (let offset = -rectHeight; offset < rectWidth; offset += spacing) {
+                            const startX = rectLeft + offset;
+                            const startY = rectTop;
+                            const endX = rectLeft + offset + rectHeight;
+                            const endY = rectBottom;
+                            
+                            // Обрезаем линии по границам прямоугольника
+                            let x1 = startX, y1 = startY, x2 = endX, y2 = endY;
+                            
+                            if (x1 < rectLeft) {
+                                y1 = startY + (rectLeft - x1);
+                                x1 = rectLeft;
+                            }
+                            if (x2 > rectRight) {
+                                y2 = endY - (x2 - rectRight);
+                                x2 = rectRight;
+                            }
+                            
+                            if (x1 <= rectRight && x2 >= rectLeft && y1 <= rectBottom && y2 >= rectTop) {
+                                this.ctx.moveTo(x1, y1);
+                                this.ctx.lineTo(x2, y2);
+                            }
+                        }
+                        this.ctx.stroke();
+                        
+                        // Рисуем желтый контур прямоугольника
+                        this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
+                        this.ctx.lineWidth = 2;
+                        this.ctx.strokeRect(rectLeft, rectTop, rectWidth, rectHeight);
+                    }
+                }
+                
+                // Рисуем общий желтый контур всей площади
+                if (this.showRectangleCheckbox.checked && this.showDxLinesCheckbox.checked && this.showBlueRectCheckbox.checked && this.showRedRectCheckbox.checked && this.showGreenRectCheckbox.checked && this.dxCoord > 0 && this.showFunc2Checkbox.checked && this.showFunc1Checkbox.checked) {
+                    const xValue = x;
+                    const xPlusDx = x + this.dxCoord;
+                    const fValue = this.func1.calculateY(xValue);
+                    const fValueDx = this.func1.calculateY(xPlusDx);
+                    const gValueDx = this.func2.calculateY(xPlusDx);
+                    
+                    if (!isNaN(fValue) && isFinite(fValue) && !isNaN(fValueDx) && isFinite(fValueDx) && !isNaN(gValueDx) && isFinite(gValueDx)) {
+                        const axisX = this.toCanvasX(0); // Ось Y
+                        const axisY = this.toCanvasY(0); // Ось X
+                        const gCanvasXDx = this.toCanvasX(gValueDx); // g(x+dx) на оси X
+                        const fCanvasYDx = this.toCanvasY(fValueDx); // f(x+dx) на оси Y
+                        
+                        const totalLeft = axisX;
+                        const totalRight = gCanvasXDx;
+                        const totalTop = fCanvasYDx;
+                        const totalBottom = axisY;
+                        const totalWidth = totalRight - totalLeft;
+                        const totalHeight = totalBottom - totalTop;
+                        
+                        // Рисуем желтый контур общей площади
+                        this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
+                        this.ctx.lineWidth = 3;
+                        this.ctx.strokeRect(totalLeft, totalTop, totalWidth, totalHeight);
+                    }
+                }
+                
+                // Рисуем общий серый пунктир от оси X до самой верхней функции
+                if (this.showLinesCheckbox.checked && maxY !== axisY) {
+                        this.ctx.strokeStyle = '#888888';
+                        this.ctx.lineWidth = 2;
+                        this.ctx.setLineDash([5, 5]);
+                        this.ctx.beginPath();
+                    this.ctx.moveTo(canvasX, axisY);
+                    this.ctx.lineTo(canvasX, maxY);
+                        this.ctx.stroke();
+                        this.ctx.setLineDash([]);
+                }
+                        
+                // Рисуем синюю точку на f(x)
+                if (this.showLinesCheckbox.checked && canvasY1 !== null && canvasY1 >= 0 && canvasY1 <= this.height) {
+                    this.ctx.fillStyle = this.func1.color;
+                        this.ctx.beginPath();
+                    this.ctx.arc(canvasX, canvasY1, 5, 0, 2 * Math.PI);
+                        this.ctx.fill();
+                        
+                    // Рисуем синий пунктир от точки f(x) до оси Y
+                    const axisX = this.toCanvasX(0);
+                    if (axisX >= 0 && axisX <= this.width) {
+                        this.ctx.strokeStyle = this.func1.color;
+                            this.ctx.lineWidth = 2;
+                            this.ctx.setLineDash([5, 5]);
+                            this.ctx.beginPath();
+                        this.ctx.moveTo(canvasX, canvasY1);
+                        this.ctx.lineTo(axisX, canvasY1);
+                            this.ctx.stroke();
+                            this.ctx.setLineDash([]);
+                            
+                        // Рисуем синюю линию по оси Y от 0 до точки пересечения
+                        this.ctx.strokeStyle = this.func1.color;
+                        this.ctx.lineWidth = 3;
+                            this.ctx.beginPath();
+                        this.ctx.moveTo(axisX, axisY);
+                        this.ctx.lineTo(axisX, canvasY1);
+                        this.ctx.stroke();
+                        
+                        // Рисуем точку на оси Y
+                        this.ctx.fillStyle = this.func1.color;
+                                this.ctx.beginPath();
+                        this.ctx.arc(axisX, canvasY1, 5, 0, 2 * Math.PI);
+                            this.ctx.fill();
+                        
+                    }
+                            
+                            // Подпись координат точки на f(x)
+                    if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
+                        this.ctx.font = '600 14px Poppins, sans-serif';
+                        const label = `(${x.toFixed(2)}, ${y1.toFixed(2)})`;
+                        const labelX = canvasX + 10;
+                        const labelY = canvasY1 - 10;
+                        const textMetrics = this.ctx.measureText(label);
+                            
+                            const padding = 8;
+                            const borderRadius = 6;
+                        const maxWidth = textMetrics.width;
+                            
+                            // Рисуем полупрозрачную подложку с тенью и закругленными углами
+                            this.ctx.shadowBlur = 10;
+                            this.ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
+                            this.ctx.shadowOffsetX = 0;
+                            this.ctx.shadowOffsetY = 2;
+                            
+                        const boxX = labelX - padding;
+                        const boxY = labelY - 14;
+                        const boxW = maxWidth + padding * 2;
+                        const boxH = 20;
+                            
+                            this.ctx.beginPath();
+                        this.ctx.roundRect(boxX, boxY, boxW, boxH, borderRadius);
+                            this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
+                            this.ctx.fill();
+                            this.ctx.strokeStyle = '#ccc';
+                            this.ctx.lineWidth = 1;
+                            this.ctx.stroke();
+                            
+                            // Сбрасываем тень
+                            this.ctx.shadowBlur = 0;
+                            this.ctx.shadowOffsetY = 0;
+                            
+                            // Рисуем текст
+                            this.ctx.fillStyle = '#000';
+                        this.ctx.fillText(label, labelX, labelY);
+                    }
+                }
+                
+                // Рисуем пунктирную линию для x+dx на f(x)
+                if (this.showLinesCheckbox.checked && this.showDxLinesCheckbox.checked && this.showFunc1Checkbox.checked && this.dxCoord > 0) {
+                    const xPlusDx = x + this.dxCoord;
+                    const canvasXPlusDx = this.toCanvasX(xPlusDx);
+                    
+                    if (canvasXPlusDx >= 0 && canvasXPlusDx <= this.width) {
+                        const y1PlusDx = this.func1.calculateY(xPlusDx);
+                        if (!isNaN(y1PlusDx) && isFinite(y1PlusDx)) {
+                            const canvasY1PlusDx = this.toCanvasY(y1PlusDx);
+                            
+                            if (canvasY1PlusDx >= 0 && canvasY1PlusDx <= this.height) {
+                                // Рисуем бледный серый пунктир от оси X до f(x+dx)
+                                this.ctx.strokeStyle = '#CCCCCC';
+                                this.ctx.lineWidth = 1.5;
+                            this.ctx.setLineDash([5, 5]);
+                            this.ctx.beginPath();
+                                this.ctx.moveTo(canvasXPlusDx, axisY);
+                                this.ctx.lineTo(canvasXPlusDx, canvasY1PlusDx);
+                            this.ctx.stroke();
+                            this.ctx.setLineDash([]);
+                            
+                                // Рисуем полупрозрачную синюю точку на f(x+dx)
+                                this.ctx.fillStyle = 'rgba(0, 102, 204, 0.5)'; // Полупрозрачный синий
+                            this.ctx.beginPath();
+                                this.ctx.arc(canvasXPlusDx, canvasY1PlusDx, 5, 0, 2 * Math.PI);
+                            this.ctx.fill();
+                            
+                                // Рисуем бледный синий пунктир от точки f(x+dx) до оси Y
+                                const axisX = this.toCanvasX(0);
+                                if (axisX >= 0 && axisX <= this.width) {
+                                    this.ctx.strokeStyle = 'rgba(0, 102, 204, 0.5)'; // Полупрозрачный синий
+                                    this.ctx.lineWidth = 1.5;
+                                    this.ctx.setLineDash([5, 5]);
+                            this.ctx.beginPath();
+                                    this.ctx.moveTo(canvasXPlusDx, canvasY1PlusDx);
+                                    this.ctx.lineTo(axisX, canvasY1PlusDx);
+                            this.ctx.stroke();
+                                    this.ctx.setLineDash([]);
+                                    
+                                    // Рисуем бледную синюю линию по оси Y от f(x) до f(x+dx)
+                                    if (canvasY1 !== null) {
+                                        this.ctx.strokeStyle = 'rgba(0, 102, 204, 0.5)';
+                            this.ctx.lineWidth = 2;
+                            this.ctx.beginPath();
+                                        this.ctx.moveTo(axisX, canvasY1);
+                                        this.ctx.lineTo(axisX, canvasY1PlusDx);
+                            this.ctx.stroke();
+                                    }
+                            
+                                    // Рисуем полупрозрачную синюю точку на оси Y
+                                    this.ctx.fillStyle = 'rgba(0, 102, 204, 0.5)';
+                            this.ctx.beginPath();
+                                    this.ctx.arc(axisX, canvasY1PlusDx, 5, 0, 2 * Math.PI);
+                            this.ctx.fill();
+                                }
+                            
+                                // Подпись координат точки на f(x+dx)
+                                if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
+                                this.ctx.font = '600 14px Poppins, sans-serif';
+                                    const labelDx = `(${xPlusDx.toFixed(2)}, ${y1PlusDx.toFixed(2)})`;
+                                    const labelDxX = canvasXPlusDx + 10;
+                                    const labelDxY = canvasY1PlusDx - 10;
+                                    const textMetricsDx = this.ctx.measureText(labelDx);
+                                
+                                const padding = 8;
+                                const borderRadius = 6;
+                                    const maxWidthDx = textMetricsDx.width;
+                                
+                                // Рисуем полупрозрачную подложку с тенью и закругленными углами
+                                this.ctx.shadowBlur = 10;
+                                this.ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
+                                this.ctx.shadowOffsetX = 0;
+                                this.ctx.shadowOffsetY = 2;
+                                
+                                    const boxDxX = labelDxX - padding;
+                                    const boxDxY = labelDxY - 14;
+                                    const boxDxW = maxWidthDx + padding * 2;
+                                    const boxDxH = 20;
+                                
+                                this.ctx.beginPath();
+                                    this.ctx.roundRect(boxDxX, boxDxY, boxDxW, boxDxH, borderRadius);
+                                this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
+                                this.ctx.fill();
+                                this.ctx.strokeStyle = '#ccc';
+                                this.ctx.lineWidth = 1;
+                                this.ctx.stroke();
+                                
+                                // Сбрасываем тень
+                                this.ctx.shadowBlur = 0;
+                                this.ctx.shadowOffsetY = 0;
+                                
+                                // Рисуем текст
+                                this.ctx.fillStyle = '#000';
+                                    this.ctx.fillText(labelDx, labelDxX, labelDxY);
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // Рисуем красные линии для g(x) независимо от f(x)
+                if (this.showLinesCheckbox.checked && this.showFunc2Checkbox.checked) {
+                    const axisX = this.toCanvasX(0);
+                    const gValue = this.func2.calculateY(x);
+                    if (!isNaN(gValue) && isFinite(gValue) && axisX >= 0 && axisX <= this.width) {
+                        const gCanvasX = this.toCanvasX(gValue);
+                        const yCoordCanvas = this.toCanvasY(x);
+                        
+                        if (gCanvasX >= 0 && gCanvasX <= this.width && yCoordCanvas >= 0 && yCoordCanvas <= this.height) {
+                            // Рисуем серый пунктир горизонтально от оси Y
+                            this.ctx.strokeStyle = '#888888';
+                            this.ctx.lineWidth = 2;
+                            this.ctx.setLineDash([5, 5]);
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(axisX, yCoordCanvas);
+                            this.ctx.lineTo(gCanvasX, yCoordCanvas);
+                            this.ctx.stroke();
+                            this.ctx.setLineDash([]);
+                            
+                            // Рисуем красную точку на g(x)
+                            this.ctx.fillStyle = this.func2.color;
+                            this.ctx.beginPath();
+                            this.ctx.arc(gCanvasX, yCoordCanvas, 5, 0, 2 * Math.PI);
+                            this.ctx.fill();
+                            
+                            // Подпись координат точки на g(x)
+                            if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
+                                this.ctx.font = '600 14px Poppins, sans-serif';
+                                const gLabel = `(${gValue.toFixed(2)}, ${x.toFixed(2)})`;
+                                const gLabelX = gCanvasX + 10;
+                                const gLabelY = yCoordCanvas - 10;
+                                const gTextMetrics = this.ctx.measureText(gLabel);
+                                
+                                const padding = 8;
+                                const borderRadius = 6;
+                                const gMaxWidth = gTextMetrics.width;
+                                
+                                // Рисуем полупрозрачную подложку с тенью и закругленными углами
+                                this.ctx.shadowBlur = 10;
+                                this.ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
+                                this.ctx.shadowOffsetX = 0;
+                                this.ctx.shadowOffsetY = 2;
+                                
+                                const gBoxX = gLabelX - padding;
+                                const gBoxY = gLabelY - 14;
+                                const gBoxW = gMaxWidth + padding * 2;
+                                const gBoxH = 20;
+                                
+                                this.ctx.beginPath();
+                                this.ctx.roundRect(gBoxX, gBoxY, gBoxW, gBoxH, borderRadius);
+                                this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
+                                this.ctx.fill();
+                                this.ctx.strokeStyle = '#ccc';
+                                this.ctx.lineWidth = 1;
+                                this.ctx.stroke();
+                                
+                                // Сбрасываем тень
+                                this.ctx.shadowBlur = 0;
+                                this.ctx.shadowOffsetY = 0;
+                                
+                                // Рисуем текст
+                                this.ctx.fillStyle = '#000';
+                                this.ctx.fillText(gLabel, gLabelX, gLabelY);
+                            }
+                            
+                            // Рисуем вертикальный красный пунктир от точки g(x) до оси X
+                            this.ctx.strokeStyle = this.func2.color;
+                            this.ctx.lineWidth = 2;
+                            this.ctx.setLineDash([5, 5]);
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(gCanvasX, yCoordCanvas);
+                            this.ctx.lineTo(gCanvasX, axisY);
+                            this.ctx.stroke();
+                            this.ctx.setLineDash([]);
+                            
+                            // Рисуем красную точку на оси X
+                            this.ctx.fillStyle = this.func2.color;
+                            this.ctx.beginPath();
+                            this.ctx.arc(gCanvasX, axisY, 5, 0, 2 * Math.PI);
+                            this.ctx.fill();
+                            
+                            // Рисуем красную линию по оси X от 0 до точки пересечения
+                            this.ctx.strokeStyle = this.func2.color;
+                            this.ctx.lineWidth = 3;
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(axisX, axisY);
+                            this.ctx.lineTo(gCanvasX, axisY);
+                            this.ctx.stroke();
+                        }
+                    }
+                    
+                    // Рисуем линии приращения для g(x+dx)
+                    if (this.showDxLinesCheckbox.checked && this.dxCoord > 0) {
+                        const gValue = this.func2.calculateY(x); // Вычисляем g(x)
+                        const xPlusDx = x + this.dxCoord;
+                        const gValueDx = this.func2.calculateY(xPlusDx);
+                        const gCanvasXBase = this.toCanvasX(gValue); // Значение g(x) для линии приращения
+                        
+                        if (!isNaN(gValueDx) && isFinite(gValueDx)) {
+                            const gCanvasXDx = this.toCanvasX(gValueDx);
+                            const yCoordCanvasDx = this.toCanvasY(xPlusDx);
+                            
+                            if (gCanvasXDx >= 0 && gCanvasXDx <= this.width && yCoordCanvasDx >= 0 && yCoordCanvasDx <= this.height) {
+                                // Рисуем бледный серый пунктир горизонтально от оси Y до g(x+dx)
+                                this.ctx.strokeStyle = '#CCCCCC';
+                                this.ctx.lineWidth = 1.5;
+                                this.ctx.setLineDash([5, 5]);
+                                this.ctx.beginPath();
+                                this.ctx.moveTo(axisX, yCoordCanvasDx);
+                                this.ctx.lineTo(gCanvasXDx, yCoordCanvasDx);
+                                this.ctx.stroke();
+                                this.ctx.setLineDash([]);
+                                
+                                // Рисуем полупрозрачную красную точку на g(x+dx)
+                                this.ctx.fillStyle = 'rgba(204, 0, 0, 0.5)';
+                                this.ctx.beginPath();
+                                this.ctx.arc(gCanvasXDx, yCoordCanvasDx, 5, 0, 2 * Math.PI);
+                                this.ctx.fill();
+                                
+                                // Рисуем бледный красный пунктир от точки g(x+dx) до оси X
+                                this.ctx.strokeStyle = 'rgba(204, 0, 0, 0.5)';
+                                this.ctx.lineWidth = 1.5;
+                                    this.ctx.setLineDash([5, 5]);
+                                    this.ctx.beginPath();
+                                this.ctx.moveTo(gCanvasXDx, yCoordCanvasDx);
+                                this.ctx.lineTo(gCanvasXDx, axisY);
+                                    this.ctx.stroke();
+                                    this.ctx.setLineDash([]);
+                                    
+                                // Рисуем бледную красную линию по оси X от g(x) до g(x+dx)
+                                if (gCanvasXBase >= 0 && gCanvasXBase <= this.width) {
+                                    this.ctx.strokeStyle = 'rgba(204, 0, 0, 0.5)';
+                                    this.ctx.lineWidth = 2;
+                                    this.ctx.beginPath();
+                                    this.ctx.moveTo(gCanvasXBase, axisY);
+                                    this.ctx.lineTo(gCanvasXDx, axisY);
+                                    this.ctx.stroke();
+                                }
+                                    
+                                // Рисуем полупрозрачную красную точку на оси X
+                                this.ctx.fillStyle = 'rgba(204, 0, 0, 0.5)';
+                                    this.ctx.beginPath();
+                                this.ctx.arc(gCanvasXDx, axisY, 5, 0, 2 * Math.PI);
+                                    this.ctx.fill();
+                                    
+                                // Подпись координат точки на g(x+dx)
+                                if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
+                                    this.ctx.font = '600 14px Poppins, sans-serif';
+                                    const gLabelDx = `(${gValueDx.toFixed(2)}, ${xPlusDx.toFixed(2)})`;
+                                    const gLabelDxX = gCanvasXDx + 10;
+                                    const gLabelDxY = yCoordCanvasDx - 10;
+                                    const gTextMetricsDx = this.ctx.measureText(gLabelDx);
+                                    
+                                    const padding = 8;
+                                    const borderRadius = 6;
+                                    const gMaxWidthDx = gTextMetricsDx.width;
+                                    
+                                    // Рисуем полупрозрачную подложку с тенью и закругленными углами
+                                    this.ctx.shadowBlur = 10;
+                                    this.ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
+                                    this.ctx.shadowOffsetX = 0;
+                                    this.ctx.shadowOffsetY = 2;
+                                    
+                                    const gBoxDxX = gLabelDxX - padding;
+                                    const gBoxDxY = gLabelDxY - 14;
+                                    const gBoxDxW = gMaxWidthDx + padding * 2;
+                                    const gBoxDxH = 20;
+                                    
+                                    this.ctx.beginPath();
+                                    this.ctx.roundRect(gBoxDxX, gBoxDxY, gBoxDxW, gBoxDxH, borderRadius);
+                                    this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
+                                    this.ctx.fill();
+                                    this.ctx.strokeStyle = '#ccc';
+                                    this.ctx.lineWidth = 1;
+                                    this.ctx.stroke();
+                                    
+                                    // Сбрасываем тень
+                                    this.ctx.shadowBlur = 0;
+                                    this.ctx.shadowOffsetY = 0;
+                                    
+                                    // Рисуем текст
+                                    this.ctx.fillStyle = '#000';
+                                    this.ctx.fillText(gLabelDx, gLabelDxX, gLabelDxY);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            draw() {
+                this.ctx.clearRect(0, 0, this.width, this.height);
+                this.drawGrid();
+                this.drawAxes();
+                
+                if (this.showFunc1Checkbox.checked) {
+                    this.drawFunction(this.func1);
+                }
+                
+                if (this.showFunc2Checkbox.checked) {
+                    this.drawFunctionRotated(this.func2);
+                }
+                
+                if (this.showFunc2OriginalCheckbox.checked) {
+                    this.drawFunction(this.func2);
+                }
+                
+                this.drawXCoordLine();
+            }
+            
+            setupEventListeners() {
+                // Драг (перетаскивание)
+                this.canvas.addEventListener('mousedown', (e) => {
+                    this.isDragging = true;
+                    const rect = this.canvas.getBoundingClientRect();
+                    this.lastMouseX = (e.clientX - rect.left) * (this.displayWidth / rect.width);
+                    this.lastMouseY = (e.clientY - rect.top) * (this.displayHeight / rect.height);
+                    this.canvas.style.cursor = 'grabbing';
+                });
+                
+                this.canvas.addEventListener('mouseup', () => {
+                    this.isDragging = false;
+                    this.canvas.style.cursor = 'grab';
+                });
+                
+                this.canvas.addEventListener('mouseleave', () => {
+                    this.isDragging = false;
+                    this.canvas.style.cursor = 'grab';
+                    // coordsDisplay не используется
+                    // this.coordsDisplay.textContent = 'Hover over the graph';
+                });
+                
+                this.canvas.addEventListener('mousemove', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const canvasX = (e.clientX - rect.left) * (this.displayWidth / rect.width);
+                    const canvasY = (e.clientY - rect.top) * (this.displayHeight / rect.height);
+                    
+                    if (this.isDragging) {
+                        const dx = canvasX - this.lastMouseX;
+                        const dy = canvasY - this.lastMouseY;
+                        this.offsetX += dx;
+                        this.offsetY += dy;
+                        this.lastMouseX = canvasX;
+                        this.lastMouseY = canvasY;
+                        this.saveViewState();
+                        this.draw();
+                    }
+                    
+                    const x = this.toMathX(canvasX);
+                    const y = this.toMathY(canvasY);
+                    const f = this.func1.calculateY(x);
+                    
+                    // Убрал отображение координат, так как оно не используется
+                    // this.coordsDisplay.textContent = `x = ${x.toFixed(2)}, y = ${y.toFixed(2)}, f(x) = ${f.toFixed(2)}`;
+                });
+                
+                // Зум (колесико мыши)
+                this.canvas.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    
+                    const rect = this.canvas.getBoundingClientRect();
+                    const canvasX = (e.clientX - rect.left) * (this.displayWidth / rect.width);
+                    const canvasY = (e.clientY - rect.top) * (this.displayHeight / rect.height);
+                    
+                    // Позиция в математических координатах до зума
+                    const xBefore = this.toMathX(canvasX);
+                    const yBefore = this.toMathY(canvasY);
+                    
+                    // Изменяем масштаб
+                    const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
+                    this.scale *= zoomFactor;
+                    
+                    // Ограничение масштаба
+                    this.scale = Math.max(5, Math.min(200, this.scale));
+                    
+                    // Позиция в математических координатах после зума
+                    const xAfter = this.toMathX(canvasX);
+                    const yAfter = this.toMathY(canvasY);
+                    
+                    // Корректируем смещение, чтобы точка под курсором осталась на месте
+                    this.offsetX += (xAfter - xBefore) * this.scale;
+                    this.offsetY -= (yAfter - yBefore) * this.scale;
+                    
+                    this.saveViewState();
+                    this.draw();
+                });
+                
+                // Устанавливаем курсор
+                this.canvas.style.cursor = 'grab';
+                
+                // Обработчики для checkbox'ов
+                this.showFunc1Checkbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showFunc2Checkbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showFunc2OriginalCheckbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showCoordinatesCheckbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showLinesCheckbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showRectangleCheckbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showDxLinesCheckbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showBlueRectCheckbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showRedRectCheckbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                this.showGreenRectCheckbox.addEventListener('change', () => {
+                    this.saveVisibilityState();
+                    this.draw();
+                });
+                
+                // Кнопки управления масштабом
+                document.getElementById('zoomIn').addEventListener('click', () => {
+                    this.scale *= 1.2;
+                    this.scale = Math.min(200, this.scale);
+                    this.saveViewState();
+                    this.draw();
+                });
+                
+                document.getElementById('zoomOut').addEventListener('click', () => {
+                    this.scale *= 0.8;
+                    this.scale = Math.max(5, this.scale);
+                    this.saveViewState();
+                    this.draw();
+                });
+                
+                // Кнопка сброса вида
+                document.getElementById('resetView').addEventListener('click', () => {
+                    this.scale = 40;
+                    this.offsetX = 0;
+                    this.offsetY = 0;
+                    this.saveViewState();
+                    this.draw();
+                });
+                
+                // Кнопки перемещения
+                const moveStep = 50; // Шаг перемещения в пикселях
+                
+                document.getElementById('moveUp').addEventListener('click', () => {
+                    this.offsetY += moveStep;
+                    this.saveViewState();
+                    this.draw();
+                });
+                
+                document.getElementById('moveDown').addEventListener('click', () => {
+                    this.offsetY -= moveStep;
+                    this.saveViewState();
+                    this.draw();
+                });
+                
+                document.getElementById('moveLeft').addEventListener('click', () => {
+                    this.offsetX -= moveStep;
+                    this.saveViewState();
+                    this.draw();
+                });
+                
+                document.getElementById('moveRight').addEventListener('click', () => {
+                    this.offsetX += moveStep;
+                    this.saveViewState();
+                    this.draw();
+                });
+                
+                // Обработчики для координаты X
+                this.xCoordInput.addEventListener('input', () => {
+                    this.saveXCoord();
+                    this.draw();
+                });
+                
+                document.getElementById('btnXMinus').addEventListener('click', () => {
+                    const currentValue = parseFloat(this.xCoordInput.value) || 0;
+                    this.xCoordInput.value = (currentValue - 0.1).toFixed(1);
+                    this.saveXCoord();
+                    this.draw();
+                });
+                
+                document.getElementById('btnXPlus').addEventListener('click', () => {
+                    const currentValue = parseFloat(this.xCoordInput.value) || 0;
+                    this.xCoordInput.value = (currentValue + 0.1).toFixed(1);
+                    this.saveXCoord();
+                    this.draw();
+                });
+                
+                // Обработчики для координаты dx
+                this.dxCoordInput.addEventListener('input', () => {
+                    this.saveDxCoord();
+                    this.draw();
+                });
+                
+                document.getElementById('btnDxMinus').addEventListener('click', () => {
+                    const currentValue = parseFloat(this.dxCoordInput.value) || 0;
+                    this.dxCoordInput.value = Math.max(0, currentValue - 0.1).toFixed(1);
+                    this.saveDxCoord();
+                    this.draw();
+                });
+                
+                document.getElementById('btnDxPlus').addEventListener('click', () => {
+                    const currentValue = parseFloat(this.dxCoordInput.value) || 0;
+                    this.dxCoordInput.value = (currentValue + 0.1).toFixed(1);
+                    this.saveDxCoord();
+                    this.draw();
+                });
+            }
+        }
+        
+        // Создаём данные функций
+        const func1 = new FunctionData({
+            coeffAId: 'coeffA1',
+            coeffBId: 'coeffB1',
+            coeffCId: 'coeffC1',
+            formulaId: 'formula1',
+            legendFormulaId: 'legendFormula1',
+            funcTypeName: 'funcType1',
+            btnAMinusId: 'btnA1Minus',
+            btnAPlusId: 'btnA1Plus',
+            btnBMinusId: 'btnB1Minus',
+            btnBPlusId: 'btnB1Plus',
+            btnCMinusId: 'btnC1Minus',
+            btnCPlusId: 'btnC1Plus',
+            label: 'f(x)',
+            color: '#0066cc',
+            storageKey: 'func1-settings'
+        });
+        
+        const func2 = new FunctionData({
+            coeffAId: 'coeffA2',
+            coeffBId: 'coeffB2',
+            coeffCId: 'coeffC2',
+            formulaId: 'formula2',
+            legendFormulaId: 'legendFormula2',
+            funcTypeName: 'funcType2',
+            btnAMinusId: 'btnA2Minus',
+            btnAPlusId: 'btnA2Plus',
+            btnBMinusId: 'btnB2Minus',
+            btnBPlusId: 'btnB2Plus',
+            btnCMinusId: 'btnC2Minus',
+            btnCPlusId: 'btnC2Plus',
+            label: 'g(x)',
+            color: '#cc0000',
+            storageKey: 'func2-settings'
+        });
+        
+        // Проверяем первый запуск и устанавливаем дефолтные значения
+        const isFirstRun = !localStorage.getItem('func1-settings');
+        if (isFirstRun) {
+            // f(x) = x^2
+            func1.funcType = 'polynomial';
+            func1.a = 1;
+            func1.b = 0;
+            func1.c = 0;
+            func1.coeffAInput.value = 1;
+            func1.coeffBInput.value = 0;
+            func1.coeffCInput.value = 0;
+            document.querySelector('input[name="funcType1"][value="polynomial"]').checked = true;
+            func1.saveToStorage();
+            func1.updateFormula();
+            
+            // g(x) = x
+            func2.funcType = 'polynomial';
+            func2.a = 0;
+            func2.b = 1;
+            func2.c = 0;
+            func2.coeffAInput.value = 0;
+            func2.coeffBInput.value = 1;
+            func2.coeffCInput.value = 0;
+            document.querySelector('input[name="funcType2"][value="polynomial"]').checked = true;
+            func2.saveToStorage();
+            func2.updateFormula();
+        }
+        
+        // Создаём график
+        const graph = new CombinedGraph('mainCanvas', func1, func2);
+        
+        // Если это первый запуск, сохраняем состояние видимости
+        if (isFirstRun) {
+            graph.saveVisibilityState();
+        }
+        
+        // Связываем обновления
+        func1.onUpdate = () => graph.draw();
+        func2.onUpdate = () => graph.draw();
+        
+        // Функция сброса на дефолтные значения
+        function resetToDefaults() {
+            // f(x) = x^2
+            func1.funcType = 'polynomial';
+            func1.a = 1;
+            func1.b = 0;
+            func1.c = 0;
+            func1.coeffAInput.value = 1;
+            func1.coeffBInput.value = 0;
+            func1.coeffCInput.value = 0;
+            document.querySelector('input[name="funcType1"][value="polynomial"]').checked = true;
+            func1.saveToStorage();
+            func1.updateFormula();
+            
+            // g(x) = x
+            func2.funcType = 'polynomial';
+            func2.a = 0;
+            func2.b = 1;
+            func2.c = 0;
+            func2.coeffAInput.value = 0;
+            func2.coeffBInput.value = 1;
+            func2.coeffCInput.value = 0;
+            document.querySelector('input[name="funcType2"][value="polynomial"]').checked = true;
+            func2.saveToStorage();
+            func2.updateFormula();
+            
+            graph.saveVisibilityState();
+            graph.draw();
+        }
+        
+        // Обработчик кнопки сброса на дефолты
+        document.getElementById('resetToDefaults').addEventListener('click', resetToDefaults);
+        
+        // Обработчик изменения размера окна
+        window.addEventListener('resize', () => {
+            graph.updateCanvasSize();
+            graph.draw();
+        });
+        
+        // Управление видимостью контролов
+        const controlsContainer = document.querySelector('.controls-container');
+        const toggleControlsBtn = document.getElementById('toggleControls');
+        
+        // Загрузка состояния контролов из localStorage
+        function loadControlsVisibility() {
+            try {
+                const saved = localStorage.getItem('controls-visible');
+                if (saved === 'true') {
+                    controlsContainer.classList.remove('hidden');
+                    toggleControlsBtn.textContent = 'Settings ▲';
+                }
+            } catch (e) {
+                console.error('Error loading controls visibility:', e);
+            }
+        }
+        
+        // Сохранение состояния контролов в localStorage
+        function saveControlsVisibility(visible) {
+            try {
+                localStorage.setItem('controls-visible', visible);
+            } catch (e) {
+                console.error('Error saving controls visibility:', e);
+            }
+        }
+        
+        loadControlsVisibility();
+        
+        toggleControlsBtn.addEventListener('click', () => {
+            const isHidden = controlsContainer.classList.toggle('hidden');
+            if (isHidden) {
+                toggleControlsBtn.textContent = 'Settings ▼';
+                saveControlsVisibility(false);
+            } else {
+                toggleControlsBtn.textContent = 'Settings ▲';
+                saveControlsVisibility(true);
+            }
+        });
+    </script>
+</body>
+</html>
