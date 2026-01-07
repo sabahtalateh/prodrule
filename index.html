@@ -130,6 +130,8 @@
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
             z-index: 100;
             max-width: 400px;
+            max-height: calc(100vh - 20px);
+            overflow-y: auto;
         }
         .legend-main {
             display: flex;
@@ -168,7 +170,7 @@
                 (y to x and x to y)
             </div>
             <label>
-                <input type="checkbox" id="showFunc2Original" checked>
+                <input type="checkbox" id="showFunc2Original">
                 <span style="color: #cc0000;">■</span>
                 <span id="legendFormula2Original" style="color: #cc0000; font-weight: bold;"></span>
             </label>
@@ -179,44 +181,44 @@
             <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
                 <label style="margin: 0;">x:</label>
                 <button id="btnXMinus">−</button>
-                <input type="text" id="xCoord" value="1" style="width: 60px;">
+                <input type="text" id="xCoord" value="4" style="width: 60px;">
                 <button id="btnXPlus">+</button>
             </div>
             <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
                 <label style="margin: 0;">dx:</label>
                 <button id="btnDxMinus">−</button>
-                <input type="text" id="dxCoord" value="0.5" style="width: 60px;">
+                <input type="text" id="dxCoord" value="1" style="width: 60px;">
                 <button id="btnDxPlus">+</button>
             </div>
             <label>
-                <input type="checkbox" id="showCoordinates" checked>
+                <input type="checkbox" id="showCoordinates">
                 <span style="font-weight: bold;">Show point coordinates</span>
             </label>
             <label>
-                <input type="checkbox" id="showLines" checked>
+                <input type="checkbox" id="showLines">
                 <span style="font-weight: bold;">Show dashed lines</span>
             </label>
             <label>
-                <input type="checkbox" id="showDxLines" checked>
+                <input type="checkbox" id="showDxLines">
                 <span style="font-weight: bold;">Show dx increments</span>
             </label>
             <div style="display: flex; gap: 10px; align-items: center;">
                 <label style="display: flex; align-items: center; gap: 3px;">
-                    <input type="checkbox" id="showRectangle" checked>
+                    <input type="checkbox" id="showRectangle">
                     <span style="display: inline-block; width: 16px; height: 16px; background-color: rgba(255, 215, 0, 0.3); border: 2px solid #FFD700;"></span>
-                </label>
+            </label>
                 <label style="display: flex; align-items: center; gap: 3px;">
-                    <input type="checkbox" id="showBlueRect" checked>
+                    <input type="checkbox" id="showBlueRect">
                     <span style="display: inline-block; width: 16px; height: 16px; background-color: rgba(0, 102, 204, 0.5); border: 2px solid #0066CC;"></span>
-                </label>
+            </label>
                 <label style="display: flex; align-items: center; gap: 3px;">
-                    <input type="checkbox" id="showRedRect" checked>
+                    <input type="checkbox" id="showRedRect">
                     <span style="display: inline-block; width: 16px; height: 16px; background-color: rgba(204, 0, 0, 0.5); border: 2px solid #CC0000;"></span>
-                </label>
+            </label>
                 <label style="display: flex; align-items: center; gap: 3px;">
-                    <input type="checkbox" id="showGreenRect" checked>
+                    <input type="checkbox" id="showGreenRect">
                     <span style="display: inline-block; width: 16px; height: 16px; background-color: rgba(0, 153, 0, 0.5); border: 2px solid #009900;"></span>
-                </label>
+            </label>
             </div>
             <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
                 <button id="zoomOut" title="Zoom out">−</button>
@@ -520,10 +522,10 @@
                 this.showGreenRectCheckbox = document.getElementById('showGreenRect');
                 
                 this.xCoordInput = document.getElementById('xCoord');
-                this.xCoord = 1;
+                this.xCoord = 4;
                 
                 this.dxCoordInput = document.getElementById('dxCoord');
-                this.dxCoord = 0.5;
+                this.dxCoord = 1;
                 
                 this.dpr = window.devicePixelRatio || 1;
                 
@@ -653,7 +655,7 @@
                 try {
                     const saved = localStorage.getItem('x-coord');
                     if (saved) {
-                        this.xCoord = parseFloat(saved) || 1;
+                        this.xCoord = parseFloat(saved) || 4;
                         this.xCoordInput.value = this.xCoord.toFixed(1);
                     }
                 } catch (e) {
@@ -674,7 +676,7 @@
                 try {
                     const saved = localStorage.getItem('dx-coord');
                     if (saved) {
-                        this.dxCoord = parseFloat(saved) || 0.5;
+                        this.dxCoord = parseFloat(saved) || 1;
                         this.dxCoordInput.value = this.dxCoord.toFixed(1);
                     }
                 } catch (e) {
@@ -1811,27 +1813,27 @@
         // Проверяем первый запуск и устанавливаем дефолтные значения
         const isFirstRun = !localStorage.getItem('func1-settings');
         if (isFirstRun) {
-            // f(x) = x^2
+            // f(x) = 0.5x
             func1.funcType = 'polynomial';
-            func1.a = 1;
-            func1.b = 0;
+            func1.a = 0;
+            func1.b = 0.5;
             func1.c = 0;
-            func1.coeffAInput.value = 1;
-            func1.coeffBInput.value = 0;
+            func1.coeffAInput.value = 0;
+            func1.coeffBInput.value = 0.5;
             func1.coeffCInput.value = 0;
             document.querySelector('input[name="funcType1"][value="polynomial"]').checked = true;
             func1.saveToStorage();
             func1.updateFormula();
             
-            // g(x) = x
-            func2.funcType = 'polynomial';
-            func2.a = 0;
-            func2.b = 1;
+            // g(x) = 3x^0.5
+            func2.funcType = 'power';
+            func2.a = 3;
+            func2.b = 0.5;
             func2.c = 0;
-            func2.coeffAInput.value = 0;
-            func2.coeffBInput.value = 1;
+            func2.coeffAInput.value = 3;
+            func2.coeffBInput.value = 0.5;
             func2.coeffCInput.value = 0;
-            document.querySelector('input[name="funcType2"][value="polynomial"]').checked = true;
+            document.querySelector('input[name="funcType2"][value="power"]').checked = true;
             func2.saveToStorage();
             func2.updateFormula();
         }
@@ -1850,27 +1852,27 @@
         
         // Функция сброса на дефолтные значения
         function resetToDefaults() {
-            // f(x) = x^2
+            // f(x) = 0.5x
             func1.funcType = 'polynomial';
-            func1.a = 1;
-            func1.b = 0;
+            func1.a = 0;
+            func1.b = 0.5;
             func1.c = 0;
-            func1.coeffAInput.value = 1;
-            func1.coeffBInput.value = 0;
+            func1.coeffAInput.value = 0;
+            func1.coeffBInput.value = 0.5;
             func1.coeffCInput.value = 0;
             document.querySelector('input[name="funcType1"][value="polynomial"]').checked = true;
             func1.saveToStorage();
             func1.updateFormula();
             
-            // g(x) = x
-            func2.funcType = 'polynomial';
-            func2.a = 0;
-            func2.b = 1;
+            // g(x) = 3x^0.5
+            func2.funcType = 'power';
+            func2.a = 3;
+            func2.b = 0.5;
             func2.c = 0;
-            func2.coeffAInput.value = 0;
-            func2.coeffBInput.value = 1;
+            func2.coeffAInput.value = 3;
+            func2.coeffBInput.value = 0.5;
             func2.coeffCInput.value = 0;
-            document.querySelector('input[name="funcType2"][value="polynomial"]').checked = true;
+            document.querySelector('input[name="funcType2"][value="power"]').checked = true;
             func2.saveToStorage();
             func2.updateFormula();
             
