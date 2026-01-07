@@ -883,17 +883,16 @@
                 
                 // Находим максимальную Y координату (самую высокую точку)
                 let maxY = axisY;
-                if (canvasY1 !== null && canvasY1 >= 0 && canvasY1 <= this.height) {
+                if (canvasY1 !== null) {
                     maxY = Math.min(maxY, canvasY1);
                 }
                 
                 // Рисуем заштрихованный прямоугольник
-                if (this.showRectangleCheckbox.checked && canvasY1 !== null && canvasY1 >= 0 && canvasY1 <= this.height && this.showFunc2Checkbox.checked) {
+                if (this.showRectangleCheckbox.checked && canvasY1 !== null && this.showFunc2Checkbox.checked) {
                     const axisX = this.toCanvasX(0);
                     const gValue = this.func2.calculateY(x);
-                    if (!isNaN(gValue) && isFinite(gValue) && axisX >= 0 && axisX <= this.width) {
+                    if (!isNaN(gValue) && isFinite(gValue)) {
                         const gCanvasX = this.toCanvasX(gValue);
-                        if (gCanvasX >= 0 && gCanvasX <= this.width) {
                             // Рисуем штриховку желтыми косыми линиями
                             this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
                             this.ctx.lineWidth = 1.5;
@@ -932,12 +931,11 @@
                                 }
                             }
                         this.ctx.stroke();
-                            
-                            // Рисуем желтый контур прямоугольника
-                            this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
-                            this.ctx.lineWidth = 3;
-                            this.ctx.strokeRect(rectLeft, rectTop, rectWidth, rectHeight);
-                        }
+                        
+                        // Рисуем желтый контур прямоугольника
+                        this.ctx.strokeStyle = '#FFD700'; // Желтый цвет
+                        this.ctx.lineWidth = 3;
+                        this.ctx.strokeRect(rectLeft, rectTop, rectWidth, rectHeight);
                     }
                 }
                 
@@ -1164,7 +1162,7 @@
                 }
                         
                 // Рисуем синюю точку на f(x)
-                if (this.showLinesCheckbox.checked && canvasY1 !== null && canvasY1 >= 0 && canvasY1 <= this.height) {
+                if (this.showLinesCheckbox.checked && canvasY1 !== null) {
                     this.ctx.fillStyle = this.func1.color;
                         this.ctx.beginPath();
                     this.ctx.arc(canvasX, canvasY1, 5, 0, 2 * Math.PI);
@@ -1172,31 +1170,28 @@
                         
                     // Рисуем синий пунктир от точки f(x) до оси Y
                     const axisX = this.toCanvasX(0);
-                    if (axisX >= 0 && axisX <= this.width) {
-                        this.ctx.strokeStyle = this.func1.color;
-                            this.ctx.lineWidth = 2;
-                            this.ctx.setLineDash([5, 5]);
-                            this.ctx.beginPath();
-                        this.ctx.moveTo(canvasX, canvasY1);
-                        this.ctx.lineTo(axisX, canvasY1);
-                            this.ctx.stroke();
-                            this.ctx.setLineDash([]);
-                            
-                        // Рисуем синюю линию по оси Y от 0 до точки пересечения
-                        this.ctx.strokeStyle = this.func1.color;
-                        this.ctx.lineWidth = 3;
-                            this.ctx.beginPath();
-                        this.ctx.moveTo(axisX, axisY);
-                        this.ctx.lineTo(axisX, canvasY1);
-                        this.ctx.stroke();
-                        
-                        // Рисуем точку на оси Y
-                        this.ctx.fillStyle = this.func1.color;
-                                this.ctx.beginPath();
-                        this.ctx.arc(axisX, canvasY1, 5, 0, 2 * Math.PI);
-                            this.ctx.fill();
-                        
-                    }
+                    this.ctx.strokeStyle = this.func1.color;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.setLineDash([5, 5]);
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(canvasX, canvasY1);
+                    this.ctx.lineTo(axisX, canvasY1);
+                    this.ctx.stroke();
+                    this.ctx.setLineDash([]);
+                    
+                    // Рисуем синюю линию по оси Y от 0 до точки пересечения
+                    this.ctx.strokeStyle = this.func1.color;
+                    this.ctx.lineWidth = 3;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(axisX, axisY);
+                    this.ctx.lineTo(axisX, canvasY1);
+                    this.ctx.stroke();
+                    
+                    // Рисуем точку на оси Y
+                    this.ctx.fillStyle = this.func1.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(axisX, canvasY1, 5, 0, 2 * Math.PI);
+                    this.ctx.fill();
                             
                             // Подпись координат точки на f(x)
                     if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
@@ -1243,98 +1238,92 @@
                 if (this.showLinesCheckbox.checked && this.showDxLinesCheckbox.checked && this.showFunc1Checkbox.checked && this.dxCoord > 0) {
                     const xPlusDx = x + this.dxCoord;
                     const canvasXPlusDx = this.toCanvasX(xPlusDx);
+                    const y1PlusDx = this.func1.calculateY(xPlusDx);
                     
-                    if (canvasXPlusDx >= 0 && canvasXPlusDx <= this.width) {
-                        const y1PlusDx = this.func1.calculateY(xPlusDx);
-                        if (!isNaN(y1PlusDx) && isFinite(y1PlusDx)) {
-                            const canvasY1PlusDx = this.toCanvasY(y1PlusDx);
-                            
-                            if (canvasY1PlusDx >= 0 && canvasY1PlusDx <= this.height) {
-                                // Рисуем бледный серый пунктир от оси X до f(x+dx)
-                                this.ctx.strokeStyle = '#CCCCCC';
-                                this.ctx.lineWidth = 1.5;
+                    if (!isNaN(y1PlusDx) && isFinite(y1PlusDx)) {
+                        const canvasY1PlusDx = this.toCanvasY(y1PlusDx);
+                        
+                        // Рисуем бледный серый пунктир от оси X до f(x+dx)
+                        this.ctx.strokeStyle = '#CCCCCC';
+                        this.ctx.lineWidth = 1.5;
                             this.ctx.setLineDash([5, 5]);
                             this.ctx.beginPath();
-                                this.ctx.moveTo(canvasXPlusDx, axisY);
-                                this.ctx.lineTo(canvasXPlusDx, canvasY1PlusDx);
+                        this.ctx.moveTo(canvasXPlusDx, axisY);
+                        this.ctx.lineTo(canvasXPlusDx, canvasY1PlusDx);
                             this.ctx.stroke();
                             this.ctx.setLineDash([]);
-                            
-                                // Рисуем полупрозрачную синюю точку на f(x+dx)
-                                this.ctx.fillStyle = 'rgba(0, 102, 204, 0.5)'; // Полупрозрачный синий
-                            this.ctx.beginPath();
-                                this.ctx.arc(canvasXPlusDx, canvasY1PlusDx, 5, 0, 2 * Math.PI);
-                            this.ctx.fill();
-                            
-                                // Рисуем бледный синий пунктир от точки f(x+dx) до оси Y
-                                const axisX = this.toCanvasX(0);
-                                if (axisX >= 0 && axisX <= this.width) {
-                                    this.ctx.strokeStyle = 'rgba(0, 102, 204, 0.5)'; // Полупрозрачный синий
-                                    this.ctx.lineWidth = 1.5;
-                                    this.ctx.setLineDash([5, 5]);
-                            this.ctx.beginPath();
-                                    this.ctx.moveTo(canvasXPlusDx, canvasY1PlusDx);
-                                    this.ctx.lineTo(axisX, canvasY1PlusDx);
-                            this.ctx.stroke();
-                                    this.ctx.setLineDash([]);
-                                    
-                                    // Рисуем бледную синюю линию по оси Y от f(x) до f(x+dx)
-                                    if (canvasY1 !== null) {
-                                        this.ctx.strokeStyle = 'rgba(0, 102, 204, 0.5)';
+                        
+                        // Рисуем полупрозрачную синюю точку на f(x+dx)
+                        this.ctx.fillStyle = 'rgba(0, 102, 204, 0.5)';
+                        this.ctx.beginPath();
+                        this.ctx.arc(canvasXPlusDx, canvasY1PlusDx, 5, 0, 2 * Math.PI);
+                        this.ctx.fill();
+                        
+                        // Рисуем бледный синий пунктир от точки f(x+dx) до оси Y
+                        const axisX = this.toCanvasX(0);
+                        this.ctx.strokeStyle = 'rgba(0, 102, 204, 0.5)';
+                        this.ctx.lineWidth = 1.5;
+                        this.ctx.setLineDash([5, 5]);
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(canvasXPlusDx, canvasY1PlusDx);
+                        this.ctx.lineTo(axisX, canvasY1PlusDx);
+                        this.ctx.stroke();
+                        this.ctx.setLineDash([]);
+                        
+                        // Рисуем бледную синюю линию по оси Y от f(x) до f(x+dx)
+                        if (canvasY1 !== null) {
+                            this.ctx.strokeStyle = 'rgba(0, 102, 204, 0.5)';
                             this.ctx.lineWidth = 2;
                             this.ctx.beginPath();
-                                        this.ctx.moveTo(axisX, canvasY1);
-                                        this.ctx.lineTo(axisX, canvasY1PlusDx);
+                            this.ctx.moveTo(axisX, canvasY1);
+                            this.ctx.lineTo(axisX, canvasY1PlusDx);
                             this.ctx.stroke();
-                                    }
+                        }
+                        
+                        // Рисуем полупрозрачную синюю точку на оси Y
+                        this.ctx.fillStyle = 'rgba(0, 102, 204, 0.5)';
+                        this.ctx.beginPath();
+                        this.ctx.arc(axisX, canvasY1PlusDx, 5, 0, 2 * Math.PI);
+                        this.ctx.fill();
+                        
+                        // Подпись координат точки на f(x+dx)
+                        if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
+                            this.ctx.font = '600 14px Poppins, sans-serif';
+                            const labelDx = `(${xPlusDx.toFixed(2)}, ${y1PlusDx.toFixed(2)})`;
+                            const labelDxX = canvasXPlusDx + 10;
+                            const labelDxY = canvasY1PlusDx - 10;
+                            const textMetricsDx = this.ctx.measureText(labelDx);
                             
-                                    // Рисуем полупрозрачную синюю точку на оси Y
-                                    this.ctx.fillStyle = 'rgba(0, 102, 204, 0.5)';
+                            const padding = 8;
+                            const borderRadius = 6;
+                            const maxWidthDx = textMetricsDx.width;
+                            
+                            // Рисуем полупрозрачную подложку с тенью и закругленными углами
+                            this.ctx.shadowBlur = 10;
+                            this.ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
+                            this.ctx.shadowOffsetX = 0;
+                            this.ctx.shadowOffsetY = 2;
+                            
+                            const boxDxX = labelDxX - padding;
+                            const boxDxY = labelDxY - 14;
+                            const boxDxW = maxWidthDx + padding * 2;
+                            const boxDxH = 20;
+                            
                             this.ctx.beginPath();
-                                    this.ctx.arc(axisX, canvasY1PlusDx, 5, 0, 2 * Math.PI);
+                            this.ctx.roundRect(boxDxX, boxDxY, boxDxW, boxDxH, borderRadius);
+                            this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
                             this.ctx.fill();
-                                }
+                            this.ctx.strokeStyle = '#ccc';
+                            this.ctx.lineWidth = 1;
+                            this.ctx.stroke();
                             
-                                // Подпись координат точки на f(x+dx)
-                                if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
-                                this.ctx.font = '600 14px Poppins, sans-serif';
-                                    const labelDx = `(${xPlusDx.toFixed(2)}, ${y1PlusDx.toFixed(2)})`;
-                                    const labelDxX = canvasXPlusDx + 10;
-                                    const labelDxY = canvasY1PlusDx - 10;
-                                    const textMetricsDx = this.ctx.measureText(labelDx);
-                                
-                                const padding = 8;
-                                const borderRadius = 6;
-                                    const maxWidthDx = textMetricsDx.width;
-                                
-                                // Рисуем полупрозрачную подложку с тенью и закругленными углами
-                                this.ctx.shadowBlur = 10;
-                                this.ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
-                                this.ctx.shadowOffsetX = 0;
-                                this.ctx.shadowOffsetY = 2;
-                                
-                                    const boxDxX = labelDxX - padding;
-                                    const boxDxY = labelDxY - 14;
-                                    const boxDxW = maxWidthDx + padding * 2;
-                                    const boxDxH = 20;
-                                
-                                this.ctx.beginPath();
-                                    this.ctx.roundRect(boxDxX, boxDxY, boxDxW, boxDxH, borderRadius);
-                                this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
-                                this.ctx.fill();
-                                this.ctx.strokeStyle = '#ccc';
-                                this.ctx.lineWidth = 1;
-                                this.ctx.stroke();
-                                
-                                // Сбрасываем тень
-                                this.ctx.shadowBlur = 0;
-                                this.ctx.shadowOffsetY = 0;
-                                
-                                // Рисуем текст
-                                this.ctx.fillStyle = '#000';
-                                    this.ctx.fillText(labelDx, labelDxX, labelDxY);
-                                }
-                            }
+                            // Сбрасываем тень
+                            this.ctx.shadowBlur = 0;
+                            this.ctx.shadowOffsetY = 0;
+                            
+                            // Рисуем текст
+                            this.ctx.fillStyle = '#000';
+                            this.ctx.fillText(labelDx, labelDxX, labelDxY);
                         }
                     }
                 }
@@ -1343,38 +1332,48 @@
                 if (this.showLinesCheckbox.checked && this.showFunc2Checkbox.checked) {
                     const axisX = this.toCanvasX(0);
                     const gValue = this.func2.calculateY(x);
-                    if (!isNaN(gValue) && isFinite(gValue) && axisX >= 0 && axisX <= this.width) {
+                    if (!isNaN(gValue) && isFinite(gValue)) {
                         const gCanvasX = this.toCanvasX(gValue);
                         const yCoordCanvas = this.toCanvasY(x);
                         
-                        if (gCanvasX >= 0 && gCanvasX <= this.width && yCoordCanvas >= 0 && yCoordCanvas <= this.height) {
-                            // Рисуем серый пунктир горизонтально от оси Y
-                            this.ctx.strokeStyle = '#888888';
+                        // Рисуем серый пунктир горизонтально от оси Y (рисуем всегда)
+                        this.ctx.strokeStyle = '#888888';
                             this.ctx.lineWidth = 2;
                             this.ctx.setLineDash([5, 5]);
                             this.ctx.beginPath();
-                            this.ctx.moveTo(axisX, yCoordCanvas);
-                            this.ctx.lineTo(gCanvasX, yCoordCanvas);
+                        this.ctx.moveTo(axisX, yCoordCanvas);
+                        this.ctx.lineTo(gCanvasX, yCoordCanvas);
                             this.ctx.stroke();
                             this.ctx.setLineDash([]);
                             
-                            // Рисуем красную точку на g(x)
-                            this.ctx.fillStyle = this.func2.color;
+                        // Рисуем вертикальный красный пунктир от точки g(x) до оси X (рисуем всегда)
+                        const axisY = this.toCanvasY(0);
+                        this.ctx.strokeStyle = this.func2.color;
+                        this.ctx.lineWidth = 2;
+                        this.ctx.setLineDash([5, 5]);
                             this.ctx.beginPath();
-                            this.ctx.arc(gCanvasX, yCoordCanvas, 5, 0, 2 * Math.PI);
+                        this.ctx.moveTo(gCanvasX, yCoordCanvas);
+                        this.ctx.lineTo(gCanvasX, axisY);
+                        this.ctx.stroke();
+                        this.ctx.setLineDash([]);
+                        
+                        // Рисуем красную точку на g(x)
+                        this.ctx.fillStyle = this.func2.color;
+                        this.ctx.beginPath();
+                        this.ctx.arc(gCanvasX, yCoordCanvas, 5, 0, 2 * Math.PI);
                             this.ctx.fill();
                             
-                            // Подпись координат точки на g(x)
-                            if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
+                        // Подпись координат точки на g(x)
+                        if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
                                 this.ctx.font = '600 14px Poppins, sans-serif';
-                                const gLabel = `(${gValue.toFixed(2)}, ${x.toFixed(2)})`;
-                                const gLabelX = gCanvasX + 10;
-                                const gLabelY = yCoordCanvas - 10;
-                                const gTextMetrics = this.ctx.measureText(gLabel);
+                            const gLabel = `(${gValue.toFixed(2)}, ${x.toFixed(2)})`;
+                            const gLabelX = gCanvasX + 10;
+                            const gLabelY = yCoordCanvas - 10;
+                            const gTextMetrics = this.ctx.measureText(gLabel);
                                 
                                 const padding = 8;
                                 const borderRadius = 6;
-                                const gMaxWidth = gTextMetrics.width;
+                            const gMaxWidth = gTextMetrics.width;
                                 
                                 // Рисуем полупрозрачную подложку с тенью и закругленными углами
                                 this.ctx.shadowBlur = 10;
@@ -1382,13 +1381,13 @@
                                 this.ctx.shadowOffsetX = 0;
                                 this.ctx.shadowOffsetY = 2;
                                 
-                                const gBoxX = gLabelX - padding;
-                                const gBoxY = gLabelY - 14;
-                                const gBoxW = gMaxWidth + padding * 2;
-                                const gBoxH = 20;
+                            const gBoxX = gLabelX - padding;
+                            const gBoxY = gLabelY - 14;
+                            const gBoxW = gMaxWidth + padding * 2;
+                            const gBoxH = 20;
                                 
                                 this.ctx.beginPath();
-                                this.ctx.roundRect(gBoxX, gBoxY, gBoxW, gBoxH, borderRadius);
+                            this.ctx.roundRect(gBoxX, gBoxY, gBoxW, gBoxH, borderRadius);
                                 this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
                                 this.ctx.fill();
                                 this.ctx.strokeStyle = '#ccc';
@@ -1401,33 +1400,22 @@
                                 
                                 // Рисуем текст
                                 this.ctx.fillStyle = '#000';
-                                this.ctx.fillText(gLabel, gLabelX, gLabelY);
-                            }
-                            
-                            // Рисуем вертикальный красный пунктир от точки g(x) до оси X
-                            this.ctx.strokeStyle = this.func2.color;
-                            this.ctx.lineWidth = 2;
-                            this.ctx.setLineDash([5, 5]);
-                            this.ctx.beginPath();
-                            this.ctx.moveTo(gCanvasX, yCoordCanvas);
-                            this.ctx.lineTo(gCanvasX, axisY);
-                            this.ctx.stroke();
-                            this.ctx.setLineDash([]);
-                            
-                            // Рисуем красную точку на оси X
-                            this.ctx.fillStyle = this.func2.color;
-                            this.ctx.beginPath();
-                            this.ctx.arc(gCanvasX, axisY, 5, 0, 2 * Math.PI);
-                            this.ctx.fill();
-                            
-                            // Рисуем красную линию по оси X от 0 до точки пересечения
-                            this.ctx.strokeStyle = this.func2.color;
-                            this.ctx.lineWidth = 3;
-                            this.ctx.beginPath();
-                            this.ctx.moveTo(axisX, axisY);
-                            this.ctx.lineTo(gCanvasX, axisY);
-                            this.ctx.stroke();
+                            this.ctx.fillText(gLabel, gLabelX, gLabelY);
                         }
+                        
+                        // Рисуем красную точку на оси X
+                        this.ctx.fillStyle = this.func2.color;
+                        this.ctx.beginPath();
+                        this.ctx.arc(gCanvasX, axisY, 5, 0, 2 * Math.PI);
+                        this.ctx.fill();
+                        
+                        // Рисуем красную линию по оси X от 0 до точки пересечения
+                        this.ctx.strokeStyle = this.func2.color;
+                        this.ctx.lineWidth = 3;
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(axisX, axisY);
+                        this.ctx.lineTo(gCanvasX, axisY);
+                        this.ctx.stroke();
                     }
                     
                     // Рисуем линии приращения для g(x+dx)
@@ -1441,88 +1429,84 @@
                             const gCanvasXDx = this.toCanvasX(gValueDx);
                             const yCoordCanvasDx = this.toCanvasY(xPlusDx);
                             
-                            if (gCanvasXDx >= 0 && gCanvasXDx <= this.width && yCoordCanvasDx >= 0 && yCoordCanvasDx <= this.height) {
-                                // Рисуем бледный серый пунктир горизонтально от оси Y до g(x+dx)
-                                this.ctx.strokeStyle = '#CCCCCC';
-                                this.ctx.lineWidth = 1.5;
+                            // Рисуем бледный серый пунктир горизонтально от оси Y до g(x+dx) (рисуем всегда)
+                            this.ctx.strokeStyle = '#CCCCCC';
+                            this.ctx.lineWidth = 1.5;
+                            this.ctx.setLineDash([5, 5]);
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(axisX, yCoordCanvasDx);
+                            this.ctx.lineTo(gCanvasXDx, yCoordCanvasDx);
+                            this.ctx.stroke();
+                            this.ctx.setLineDash([]);
+                            
+                            // Рисуем бледный красный пунктир от точки g(x+dx) до оси X (рисуем всегда)
+                            this.ctx.strokeStyle = 'rgba(204, 0, 0, 0.5)';
+                            this.ctx.lineWidth = 1.5;
                                 this.ctx.setLineDash([5, 5]);
-                                this.ctx.beginPath();
-                                this.ctx.moveTo(axisX, yCoordCanvasDx);
-                                this.ctx.lineTo(gCanvasXDx, yCoordCanvasDx);
+                            this.ctx.beginPath();
+                            this.ctx.moveTo(gCanvasXDx, yCoordCanvasDx);
+                            this.ctx.lineTo(gCanvasXDx, axisY);
                                 this.ctx.stroke();
                                 this.ctx.setLineDash([]);
                                 
-                                // Рисуем полупрозрачную красную точку на g(x+dx)
-                                this.ctx.fillStyle = 'rgba(204, 0, 0, 0.5)';
+                            // Рисуем бледную красную линию по оси X от g(x) до g(x+dx) (рисуем всегда)
+                            this.ctx.strokeStyle = 'rgba(204, 0, 0, 0.5)';
+                                this.ctx.lineWidth = 2;
                                 this.ctx.beginPath();
-                                this.ctx.arc(gCanvasXDx, yCoordCanvasDx, 5, 0, 2 * Math.PI);
-                                this.ctx.fill();
+                            this.ctx.moveTo(gCanvasXBase, axisY);
+                            this.ctx.lineTo(gCanvasXDx, axisY);
+                                this.ctx.stroke();
                                 
-                                // Рисуем бледный красный пунктир от точки g(x+dx) до оси X
-                                this.ctx.strokeStyle = 'rgba(204, 0, 0, 0.5)';
-                                this.ctx.lineWidth = 1.5;
-                                    this.ctx.setLineDash([5, 5]);
-                                    this.ctx.beginPath();
-                                this.ctx.moveTo(gCanvasXDx, yCoordCanvasDx);
-                                this.ctx.lineTo(gCanvasXDx, axisY);
-                                    this.ctx.stroke();
-                                    this.ctx.setLineDash([]);
-                                    
-                                // Рисуем бледную красную линию по оси X от g(x) до g(x+dx)
-                                if (gCanvasXBase >= 0 && gCanvasXBase <= this.width) {
-                                    this.ctx.strokeStyle = 'rgba(204, 0, 0, 0.5)';
-                                    this.ctx.lineWidth = 2;
-                                    this.ctx.beginPath();
-                                    this.ctx.moveTo(gCanvasXBase, axisY);
-                                    this.ctx.lineTo(gCanvasXDx, axisY);
-                                    this.ctx.stroke();
-                                }
-                                    
-                                // Рисуем полупрозрачную красную точку на оси X
-                                this.ctx.fillStyle = 'rgba(204, 0, 0, 0.5)';
-                                    this.ctx.beginPath();
-                                this.ctx.arc(gCanvasXDx, axisY, 5, 0, 2 * Math.PI);
-                                    this.ctx.fill();
-                                    
-                                // Подпись координат точки на g(x+dx)
-                                if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
-                                    this.ctx.font = '600 14px Poppins, sans-serif';
-                                    const gLabelDx = `(${gValueDx.toFixed(2)}, ${xPlusDx.toFixed(2)})`;
-                                    const gLabelDxX = gCanvasXDx + 10;
-                                    const gLabelDxY = yCoordCanvasDx - 10;
-                                    const gTextMetricsDx = this.ctx.measureText(gLabelDx);
-                                    
-                                    const padding = 8;
-                                    const borderRadius = 6;
-                                    const gMaxWidthDx = gTextMetricsDx.width;
-                                    
-                                    // Рисуем полупрозрачную подложку с тенью и закругленными углами
-                                    this.ctx.shadowBlur = 10;
-                                    this.ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
-                                    this.ctx.shadowOffsetX = 0;
-                                    this.ctx.shadowOffsetY = 2;
-                                    
-                                    const gBoxDxX = gLabelDxX - padding;
-                                    const gBoxDxY = gLabelDxY - 14;
-                                    const gBoxDxW = gMaxWidthDx + padding * 2;
-                                    const gBoxDxH = 20;
-                                    
-                                    this.ctx.beginPath();
-                                    this.ctx.roundRect(gBoxDxX, gBoxDxY, gBoxDxW, gBoxDxH, borderRadius);
-                                    this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
-                                    this.ctx.fill();
-                                    this.ctx.strokeStyle = '#ccc';
-                                    this.ctx.lineWidth = 1;
-                                    this.ctx.stroke();
-                                    
-                                    // Сбрасываем тень
-                                    this.ctx.shadowBlur = 0;
-                                    this.ctx.shadowOffsetY = 0;
-                                    
-                                    // Рисуем текст
-                                    this.ctx.fillStyle = '#000';
-                                    this.ctx.fillText(gLabelDx, gLabelDxX, gLabelDxY);
-                                }
+                            // Рисуем полупрозрачную красную точку на g(x+dx)
+                            this.ctx.fillStyle = 'rgba(204, 0, 0, 0.5)';
+                            this.ctx.beginPath();
+                            this.ctx.arc(gCanvasXDx, yCoordCanvasDx, 5, 0, 2 * Math.PI);
+                            this.ctx.fill();
+                            
+                            // Рисуем полупрозрачную красную точку на оси X
+                            this.ctx.fillStyle = 'rgba(204, 0, 0, 0.5)';
+                            this.ctx.beginPath();
+                            this.ctx.arc(gCanvasXDx, axisY, 5, 0, 2 * Math.PI);
+                            this.ctx.fill();
+                            
+                            // Подпись координат точки на g(x+dx)
+                            if (this.showCoordinatesCheckbox && this.showCoordinatesCheckbox.checked) {
+                                this.ctx.font = '600 14px Poppins, sans-serif';
+                                const gLabelDx = `(${gValueDx.toFixed(2)}, ${xPlusDx.toFixed(2)})`;
+                                const gLabelDxX = gCanvasXDx + 10;
+                                const gLabelDxY = yCoordCanvasDx - 10;
+                                const gTextMetricsDx = this.ctx.measureText(gLabelDx);
+                                
+                                const padding = 8;
+                                const borderRadius = 6;
+                                const gMaxWidthDx = gTextMetricsDx.width;
+                                
+                                // Рисуем полупрозрачную подложку с тенью и закругленными углами
+                                this.ctx.shadowBlur = 10;
+                                this.ctx.shadowColor = 'rgba(0, 0, 0, 0.15)';
+                                this.ctx.shadowOffsetX = 0;
+                                this.ctx.shadowOffsetY = 2;
+                                
+                                const gBoxDxX = gLabelDxX - padding;
+                                const gBoxDxY = gLabelDxY - 14;
+                                const gBoxDxW = gMaxWidthDx + padding * 2;
+                                const gBoxDxH = 20;
+                                
+                                this.ctx.beginPath();
+                                this.ctx.roundRect(gBoxDxX, gBoxDxY, gBoxDxW, gBoxDxH, borderRadius);
+                                this.ctx.fillStyle = 'rgba(245, 245, 245, 0.95)';
+                                this.ctx.fill();
+                                this.ctx.strokeStyle = '#ccc';
+                                this.ctx.lineWidth = 1;
+                                this.ctx.stroke();
+                                
+                                // Сбрасываем тень
+                                this.ctx.shadowBlur = 0;
+                                this.ctx.shadowOffsetY = 0;
+                                
+                                // Рисуем текст
+                                this.ctx.fillStyle = '#000';
+                                this.ctx.fillText(gLabelDx, gLabelDxX, gLabelDxY);
                             }
                         }
                     }
